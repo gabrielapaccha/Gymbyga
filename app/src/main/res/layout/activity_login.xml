@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="30dp">
+
+    <!-- TÍTULO PRINCIPAL CON LETRA ESTILIZADA -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="MY RUTINA"
+        android:textColor="#FF6F00"
+        android:textSize="32sp"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-black"
+        android:letterSpacing="0.15"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:layout_width="164dp"
+        android:layout_height="38dp"
+        android:layout_marginBottom="40dp"
+        android:rotation="0"
+        android:rotationY="4"
+        android:text="Bienvenido a Gymbyga"
+        android:textColor="#B0B0B0"
+        android:textSize="14sp" />
+
+    <!-- CAMPO DE CONTRASEÑA SEGURO -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="Contraseña:"
+        android:textColor="#D4FFFFFF"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/etContrasena"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="#1E1E1E"
+        android:hint="Contraseña..."
+        android:inputType="textPassword"
+        android:paddingHorizontal="15dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#777777"
+        android:layout_marginBottom="25dp" />
+
+    <!-- BOTÓN DE ENTRADA CON DEGRADADO -->
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnAcceder"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:background="@drawable/btn_degradado_naranja"
+        android:text="ENTRAR"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+</LinearLayout>

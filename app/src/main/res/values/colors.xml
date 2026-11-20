@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fondo principal negro/gris muy oscuro -->
+    <color name="bg_dark">#121212</color>
+    <!-- Color para tarjetas y contenedores -->
+    <color name="card_dark">#1E1E1E</color>
+    <!-- Naranja principal Gymbyga -->
+    <color name="orange_primary">#FF4800</color>
+    <color name="orange_light">#FFA000</color>
+    <!-- Textos -->
+    <color name="text_white">#FFFFFF</color>
+    <color name="text_gray">#B0B0B0</color>
+</resources>

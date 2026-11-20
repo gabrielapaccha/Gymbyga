@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- TÍTULO PRINCIPAL DE LA PANTALLA -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Registro de Entrenamiento"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="#FF6F00"
+            android:layout_gravity="center"
+            android:layout_marginBottom="20dp" />
+
+        <!-- ID DEL EJERCICIO -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ID del Ejercicio:"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etIdEjercicio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Ej. 1"
+            android:textColorHint="#B0B0B0"
+            android:textColor="#FFFFFF"
+            android:inputType="number"
+            android:layout_marginBottom="15dp" />
+
+        <!-- PESO EN KG -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Peso Utilizado (kg):"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etPeso"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Ej. 60.5"
+            android:textColorHint="#B0B0B0"
+            android:textColor="#FFFFFF"
+            android:inputType="numberDecimal"
+            android:layout_marginBottom="15dp" />
+
+        <!-- REPETICIONES -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Repeticiones:"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etRepeticiones"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Ej. 10"
+            android:textColorHint="#B0B0B0"
+            android:textColor="#FFFFFF"
+            android:inputType="number"
+            android:layout_marginBottom="20dp" />
+
+        <!-- BOTÓN GUARDAR CON DEGRADADO -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnGuardarRegistro"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:background="@drawable/btn_degradado_naranja"
+            android:text="Guardar Serie"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="25dp" />
+
+        <!-- LÍNEA SEPARADORA -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#333333"
+            android:layout_marginBottom="20dp" />
+
+        <!-- HISTORIAL DE SERIES -->
+        <TextView
+            android:id="@+id/tvHistorial"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="15sp"
+            android:textColor="#B0B0B0"
+            android:text="Historial de series guardadas..." />
+
+    </LinearLayout>
+</ScrollView>
