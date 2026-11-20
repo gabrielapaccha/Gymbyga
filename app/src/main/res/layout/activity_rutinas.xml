@@ -11,7 +11,15 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- TÍTULO PRINCIPAL DE LA PANTALLA -->
+        <Button
+            android:id="@+id/btnVolverMain"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="← Volver"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#2C2C2C"
+            android:layout_marginBottom="10dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -22,7 +30,6 @@
             android:layout_gravity="center"
             android:layout_marginBottom="20dp" />
 
-        <!-- ID DEL EJERCICIO -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -40,7 +47,6 @@
             android:inputType="number"
             android:layout_marginBottom="15dp" />
 
-        <!-- PESO EN KG -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -58,7 +64,6 @@
             android:inputType="numberDecimal"
             android:layout_marginBottom="15dp" />
 
-        <!-- REPETICIONES -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -76,7 +81,6 @@
             android:inputType="number"
             android:layout_marginBottom="20dp" />
 
-        <!-- BOTÓN GUARDAR CON DEGRADADO -->
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnGuardarRegistro"
             android:layout_width="match_parent"
@@ -86,16 +90,24 @@
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold"
+            android:layout_marginBottom="12dp" />
+
+        <Button
+            android:id="@+id/btnBorrarRutina"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:backgroundTint="#C62828"
+            android:text="Eliminar Rutina / Series"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
             android:layout_marginBottom="25dp" />
 
-        <!-- LÍNEA SEPARADORA -->
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="#333333"
             android:layout_marginBottom="20dp" />
 
-        <!-- HISTORIAL DE SERIES -->
         <TextView
             android:id="@+id/tvHistorial"
             android:layout_width="match_parent"

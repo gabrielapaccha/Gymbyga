@@ -26,16 +26,13 @@ public class LoginActivity extends AppCompatActivity {
             public void onClick(View v) {
                 String password = etContrasena.getText().toString().trim();
 
-                // Validación sencilla de contraseña para el proyecto
                 if (password.equals("1234") || !password.isEmpty()) {
                     Toast.makeText(LoginActivity.this, "¡Acceso correcto!", Toast.LENGTH_SHORT).show();
-
-                    // Abrimos la pantalla principal del gimnasio
                     Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                     startActivity(intent);
-                    finish(); // Cerramos el login para que no vuelva atrás al pulsar el botón de volver
+                    finish();
                 } else {
-                    Toast.makeText(LoginActivity.this, "Por favor, escribe una contraseña", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(LoginActivity.this, "Escribe una contraseña", Toast.LENGTH_SHORT).show();
                 }
             }
         });

@@ -14,9 +14,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
 
-    // Declaración de variables para los componentes gráficos
     private EditText etNombreEjercicio, etIdGrupo;
-    private Button btnGuardar, btnBuscar, btnIrARutinas;
+    private Button btnGuardar, btnBuscar, btnModificar, btnBorrarEjercicio, btnIrARutinas, btnVolverLogin;
     private TextView tvResultado;
 
     @Override
@@ -24,15 +23,25 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Enlazamos las variables con las vistas del XML por su ID
         etNombreEjercicio = findViewById(R.id.etNombreEjercicio);
         etIdGrupo = findViewById(R.id.etIdGrupo);
         btnGuardar = findViewById(R.id.btnGuardar);
         btnBuscar = findViewById(R.id.btnBuscar);
+        btnModificar = findViewById(R.id.btnModificar);
+        btnBorrarEjercicio = findViewById(R.id.btnBorrarEjercicio);
         btnIrARutinas = findViewById(R.id.btnIrARutinas);
+        btnVolverLogin = findViewById(R.id.btnVolverLogin);
         tvResultado = findViewById(R.id.tvResultado);
 
-        // Acción del botón Guardar
+        btnVolverLogin.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+                startActivity(intent);
+                finish();
+            }
+        });
+
         btnGuardar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -40,7 +49,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Acción del botón Buscar
         btnBuscar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -48,7 +56,20 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Abrir la pantalla de registro de rutinas
+        btnModificar.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                modificarEjercicio();
+            }
+        });
+
+        btnBorrarEjercicio.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                borrarEjercicio();
+            }
+        });
+
         btnIrARutinas.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -58,58 +79,107 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    // Método para insertar un nuevo ejercicio en la base de datos
     private void guardarEjercicio() {
-        AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
-        SQLiteDatabase db = admin.getWritableDatabase();
-
         String nombre = etNombreEjercicio.getText().toString().trim();
         String idGrupoStr = etIdGrupo.getText().toString().trim();
 
         if (!nombre.isEmpty() && !idGrupoStr.isEmpty()) {
+            Ejercicio nuevoEjercicio = new Ejercicio(0, nombre, Integer.parseInt(idGrupoStr));
+
+            AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
+            SQLiteDatabase db = admin.getWritableDatabase();
+
             ContentValues registro = new ContentValues();
-            registro.put("nombre_ejercicio", nombre);
-            registro.put("id_grupo", Integer.parseInt(idGrupoStr));
+            registro.put("nombre_ejercicio", nuevoEjercicio.getNombreEjercicio());
+            registro.put("id_grupo", nuevoEjercicio.getIdGrupo());
 
             long resultado = db.insert("ejercicios", null, registro);
             db.close();
 
             if (resultado != -1) {
-                Toast.makeText(this, "¡Ejercicio guardado con éxito!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Ejercicio guardado (ID: " + resultado + ")", Toast.LENGTH_SHORT).show();
                 etNombreEjercicio.setText("");
                 etIdGrupo.setText("");
             } else {
-                Toast.makeText(this, "Error al guardar el ejercicio", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Error al guardar", Toast.LENGTH_SHORT).show();
             }
         } else {
-            Toast.makeText(this, "Por favor, rellena todos los campos", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Rellena todos los campos", Toast.LENGTH_SHORT).show();
         }
     }
 
-    // Método para buscar ejercicios e indicar su grupo muscular
     private void buscarEjercicio() {
-        AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
-        SQLiteDatabase db = admin.getReadableDatabase();
-
         String nombre = etNombreEjercicio.getText().toString().trim();
 
         if (!nombre.isEmpty()) {
-            Cursor cursor = db.rawQuery("SELECT e.nombre_ejercicio, g.nombre_grupo " +
+            AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
+            SQLiteDatabase db = admin.getReadableDatabase();
+
+            Cursor cursor = db.rawQuery("SELECT e.id_ejercicio, e.nombre_ejercicio, g.nombre_grupo " +
                     "FROM ejercicios e " +
                     "JOIN grupos_musculares g ON e.id_grupo = g.id_grupo " +
                     "WHERE e.nombre_ejercicio LIKE ?", new String[]{"%" + nombre + "%"});
 
             if (cursor.moveToFirst()) {
-                String ej = cursor.getString(0);
-                String grupo = cursor.getString(1);
-                tvResultado.setText("Ejercicio: " + ej + "\nGrupo Muscular: " + grupo);
+                int id = cursor.getInt(0);
+                String ej = cursor.getString(1);
+                String grupo = cursor.getString(2);
+                tvResultado.setText("ID: " + id + "\nEjercicio: " + ej + "\nGrupo Muscular: " + grupo);
             } else {
-                tvResultado.setText("No se encontró ningún ejercicio con ese nombre.");
+                tvResultado.setText("No se encontró ningún ejercicio.");
             }
             cursor.close();
             db.close();
         } else {
-            Toast.makeText(this, "Introduce el nombre del ejercicio a buscar", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Introduce el nombre a buscar", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void modificarEjercicio() {
+        String nombre = etNombreEjercicio.getText().toString().trim();
+        String idGrupoStr = etIdGrupo.getText().toString().trim();
+
+        if (!nombre.isEmpty() && !idGrupoStr.isEmpty()) {
+            AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
+            SQLiteDatabase db = admin.getWritableDatabase();
+
+            ContentValues valores = new ContentValues();
+            valores.put("id_grupo", Integer.parseInt(idGrupoStr));
+
+            int filas = db.update("ejercicios", valores, "nombre_ejercicio = ?", new String[]{nombre});
+            db.close();
+
+            if (filas > 0) {
+                Toast.makeText(this, "Grupo muscular actualizado", Toast.LENGTH_SHORT).show();
+                tvResultado.setText("Ejercicio actualizado: " + nombre + " (Nuevo grupo: " + idGrupoStr + ")");
+            } else {
+                Toast.makeText(this, "No se encontró el ejercicio", Toast.LENGTH_SHORT).show();
+            }
+        } else {
+            Toast.makeText(this, "Escribe el nombre y el nuevo ID de grupo", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void borrarEjercicio() {
+        String nombre = etNombreEjercicio.getText().toString().trim();
+
+        if (!nombre.isEmpty()) {
+            AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
+            SQLiteDatabase db = admin.getWritableDatabase();
+
+            int cantidad = db.delete("ejercicios", "nombre_ejercicio = ?", new String[]{nombre});
+            db.close();
+
+            if (cantidad > 0) {
+                Toast.makeText(this, "Ejercicio eliminado", Toast.LENGTH_SHORT).show();
+                etNombreEjercicio.setText("");
+                etIdGrupo.setText("");
+                tvResultado.setText("Ejercicio eliminado.");
+            } else {
+                Toast.makeText(this, "No existe ese ejercicio", Toast.LENGTH_SHORT).show();
+            }
+        } else {
+            Toast.makeText(this, "Escribe el nombre del ejercicio a borrar", Toast.LENGTH_SHORT).show();
         }
     }
 }
