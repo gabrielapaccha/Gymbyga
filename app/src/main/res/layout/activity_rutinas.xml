@@ -33,6 +33,21 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:text="Selecciona la Rutina:"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:layout_marginBottom="6dp" />
+
+        <Spinner
+            android:id="@+id/spRutina"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="#2C2C2C"
+            android:layout_marginBottom="15dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:text="Selecciona el Ejercicio:"
             android:textColor="#FFFFFF"
             android:textStyle="bold"
@@ -91,11 +106,11 @@
             android:layout_marginBottom="12dp" />
 
         <Button
-            android:id="@+id/btnBorrarRutina"
+            android:id="@+id/btnBorrarSeries"
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:backgroundTint="#C62828"
-            android:text="Eliminar Rutina / Series"
+            android:text="Eliminar Series"
             android:textColor="#FFFFFF"
             android:textStyle="bold"
             android:layout_marginBottom="25dp" />

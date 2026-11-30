@@ -25,14 +25,15 @@ public class LoginActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 String password = etContrasena.getText().toString().trim();
-
-                if (password.equals("1234") || !password.isEmpty()) {
+                /* comparar password con "1234" usando equals */
+                if (password.equals("1234")) {
                     Toast.makeText(LoginActivity.this, "¡Acceso correcto!", Toast.LENGTH_SHORT).show();
                     Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                     startActivity(intent);
                     finish();
                 } else {
-                    Toast.makeText(LoginActivity.this, "Escribe una contraseña", Toast.LENGTH_SHORT).show();
+                    /* mensaje para contraseña incorrecta */
+                    Toast.makeText(LoginActivity.this,"Incorrecta", Toast.LENGTH_SHORT).show();
                 }
             }
         });

@@ -21,10 +21,11 @@ import java.util.Locale;
 
 public class RutinasActivity extends AppCompatActivity {
 
-    private Spinner spEjercicio;
+    private Spinner spRutina, spEjercicio;
     private EditText etPeso, etRepeticiones;
-    private Button btnGuardarRegistro, btnBorrarRutina, btnVolverMain;
+    private Button btnGuardarRegistro, btnBorrarSeries, btnVolverMain;
     private TextView tvHistorial;
+    private ArrayList<Rutina> listaRutinas;
     private ArrayList<Ejercicio> listaEjercicios;
     private ArrayList<Registro> listaRegistros;
 
@@ -33,17 +34,20 @@ public class RutinasActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_rutinas);
 
+        spRutina = findViewById(R.id.spRutina);
         spEjercicio = findViewById(R.id.spEjercicio);
         etPeso = findViewById(R.id.etPeso);
         etRepeticiones = findViewById(R.id.etRepeticiones);
         btnGuardarRegistro = findViewById(R.id.btnGuardarRegistro);
-        btnBorrarRutina = findViewById(R.id.btnBorrarRutina);
+        btnBorrarSeries = findViewById(R.id.btnBorrarSeries);
         btnVolverMain = findViewById(R.id.btnVolverMain);
         tvHistorial = findViewById(R.id.tvHistorial);
 
+        listaRutinas = new ArrayList<>();
         listaEjercicios = new ArrayList<>();
         listaRegistros = new ArrayList<>();
 
+        cargarRutinasEnSpinner();
         cargarEjerciciosEnSpinner();
 
         btnVolverMain.setOnClickListener(new View.OnClickListener() {
@@ -60,7 +64,7 @@ public class RutinasActivity extends AppCompatActivity {
             }
         });
 
-        btnBorrarRutina.setOnClickListener(new View.OnClickListener() {
+        btnBorrarSeries.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 confirmarBorrado();
@@ -70,6 +74,27 @@ public class RutinasActivity extends AppCompatActivity {
         cargarHistorial();
     }
 
+    // Cargo las rutinas de la bd en su spinner
+    private void cargarRutinasEnSpinner() {
+        listaRutinas.clear();
+        AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
+        SQLiteDatabase db = admin.getReadableDatabase();
+
+        Cursor cursor = db.rawQuery("SELECT id_rutina, nombre_rutina, descripcion FROM rutinas", null);
+        if (cursor.moveToFirst()) {
+            do {
+                Rutina rut = new Rutina(cursor.getInt(0), cursor.getString(1), cursor.getString(2));
+                listaRutinas.add(rut);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        db.close();
+
+        ArrayAdapter<Rutina> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, listaRutinas);
+        spRutina.setAdapter(adapter);
+    }
+
+    // Cargo los ejercicios de la bd en el spinner para elegir por nombre
     private void cargarEjerciciosEnSpinner() {
         listaEjercicios.clear();
         AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
@@ -90,7 +115,7 @@ public class RutinasActivity extends AppCompatActivity {
     }
 
     private void guardarRegistro() {
-        if (listaEjercicios.isEmpty()) {
+        if (listaEjercicios.isEmpty() || listaRutinas.isEmpty()) {
             Toast.makeText(this, "Primero crea algún ejercicio en la pantalla anterior", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -99,16 +124,35 @@ public class RutinasActivity extends AppCompatActivity {
         String reps = etRepeticiones.getText().toString().trim();
 
         if (!peso.isEmpty() && !reps.isEmpty()) {
+            double pesoNum;
+            int repsNum;
+
+            // Controlo que no pete si meten coma en vez de punto o un formato raro
+            try {
+                pesoNum = Double.parseDouble(peso.replace(',', '.'));
+                repsNum = Integer.parseInt(reps);
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "Introduce un peso y repeticiones válidos", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // Evito que guarden 0 o números negativos
+            if (pesoNum <= 0 || repsNum <= 0) {
+                Toast.makeText(this, "El peso y las repeticiones deben ser mayores que 0", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            Rutina rutinaSeleccionada = (Rutina) spRutina.getSelectedItem();
             Ejercicio ejercicioSeleccionado = (Ejercicio) spEjercicio.getSelectedItem();
             String fechaActual = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
 
             Registro nuevoRegistro = new Registro(
                     0,
                     fechaActual,
-                    Double.parseDouble(peso),
-                    Integer.parseInt(reps),
+                    pesoNum,
+                    repsNum,
                     ejercicioSeleccionado.getIdEjercicio(),
-                    1
+                    rutinaSeleccionada.getIdRutina()
             );
 
             AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
@@ -137,6 +181,7 @@ public class RutinasActivity extends AppCompatActivity {
         }
     }
 
+    // Pregunto antes de borrar para no hacerlo sin querer por si me equivoco
     private void confirmarBorrado() {
         if (listaEjercicios.isEmpty()) {
             Toast.makeText(this, "No hay ejercicios registrados", Toast.LENGTH_SHORT).show();
@@ -184,14 +229,16 @@ public class RutinasActivity extends AppCompatActivity {
         }
     }
 
+    // Hago join con ejercicios y rutinas para mostrar los nombres en el historial
     private void cargarHistorial() {
         listaRegistros.clear();
         AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
         SQLiteDatabase db = admin.getReadableDatabase();
 
-        Cursor cursor = db.rawQuery("SELECT r.id_registro, r.fecha, e.nombre_ejercicio, r.peso_kg, r.repeticiones, e.id_ejercicio, r.id_rutina " +
+        Cursor cursor = db.rawQuery("SELECT r.id_registro, r.fecha, e.nombre_ejercicio, r.peso_kg, r.repeticiones, e.id_ejercicio, r.id_rutina, ru.nombre_rutina " +
                 "FROM registros r " +
                 "JOIN ejercicios e ON r.id_ejercicio = e.id_ejercicio " +
+                "JOIN rutinas ru ON r.id_rutina = ru.id_rutina " +
                 "ORDER BY r.id_registro DESC", null);
 
         String textoHistorial = "--- ÚLTIMAS SERIES ---\n\n";
@@ -207,7 +254,7 @@ public class RutinasActivity extends AppCompatActivity {
                 );
                 listaRegistros.add(reg);
 
-                textoHistorial += reg.getFecha() + " - "
+                textoHistorial += reg.getFecha() + " [" + cursor.getString(7) + "] "
                         + cursor.getString(2) + ": "
                         + reg.getPesoKg() + " kg x "
                         + reg.getRepeticiones() + " reps\n";

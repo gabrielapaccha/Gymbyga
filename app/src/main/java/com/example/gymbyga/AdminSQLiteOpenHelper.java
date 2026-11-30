@@ -8,10 +8,17 @@ import androidx.annotation.Nullable;
 public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "gymbyga.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 3;
 
     public AdminSQLiteOpenHelper(@Nullable Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
+    // Activo las claves foráneas para respetar las relaciones entre tablas
+    @Override
+    public void onConfigure(SQLiteDatabase db) {
+        super.onConfigure(db);
+        db.setForeignKeyConstraintsEnabled(true);
     }
 
     @Override
@@ -22,7 +29,7 @@ public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
 
         db.execSQL("CREATE TABLE ejercicios (" +
                 "id_ejercicio INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                "nombre_ejercicio TEXT NOT NULL, " +
+                "nombre_ejercicio TEXT NOT NULL UNIQUE COLLATE NOCASE, " +
                 "id_grupo INTEGER, " +
                 "FOREIGN KEY (id_grupo) REFERENCES grupos_musculares(id_grupo))");
 
@@ -38,7 +45,7 @@ public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
                 "repeticiones INTEGER NOT NULL, " +
                 "id_ejercicio INTEGER, " +
                 "id_rutina INTEGER, " +
-                "FOREIGN KEY (id_ejercicio) REFERENCES ejercicios(id_ejercicio), " +
+                "FOREIGN KEY (id_ejercicio) REFERENCES ejercicios(id_ejercicio) ON DELETE CASCADE, " +
                 "FOREIGN KEY (id_rutina) REFERENCES rutinas(id_rutina))");
 
         db.execSQL("INSERT INTO grupos_musculares (nombre_grupo) VALUES ('Pecho')");
@@ -47,7 +54,9 @@ public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
         db.execSQL("INSERT INTO grupos_musculares (nombre_grupo) VALUES ('Brazos')");
         db.execSQL("INSERT INTO grupos_musculares (nombre_grupo) VALUES ('Hombros')");
 
-        db.execSQL("INSERT INTO rutinas (nombre_rutina, descripcion) VALUES ('Rutina General', 'Entrenamiento diario')");
+        db.execSQL("INSERT INTO rutinas (nombre_rutina, descripcion) VALUES ('Full Body', 'Cuerpo completo')");
+        db.execSQL("INSERT INTO rutinas (nombre_rutina, descripcion) VALUES ('Torso / Pierna', 'Dividida en dos días')");
+        db.execSQL("INSERT INTO rutinas (nombre_rutina, descripcion) VALUES ('Empuje / Tirón', 'Push Pull Legs')");
     }
 
     @Override

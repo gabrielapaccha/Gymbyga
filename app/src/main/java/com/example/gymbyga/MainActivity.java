@@ -21,9 +21,8 @@ public class MainActivity extends AppCompatActivity {
     private Spinner spGrupoMuscular;
     private Button btnGuardar, btnBuscar, btnModificar, btnBorrarEjercicio, btnIrARutinas, btnVolverLogin;
     private TextView tvResultado;
-    // Guardo los nmbres y los ids por separado para saber luego qué id toca según lo que elija en el spinner
 
-
+    // Guardo los nombres y los ids por separado para saber luego qué id toca según lo que elija en el spinner
     private ArrayList<String> listaNombresGrupos;
     private ArrayList<Integer> listaIdsGrupos;
 
@@ -49,7 +48,7 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 Intent intent = new Intent(MainActivity.this, LoginActivity.class);
                 startActivity(intent);
-                finish();
+                finish(); // cierro esta pantalla para no volver atrás sin contraseña
             }
         });
 
@@ -89,7 +88,8 @@ public class MainActivity extends AppCompatActivity {
             }
         });
     }
-    //Cargar los grupos de la bd en el desplegable
+
+    // Cargo los grupos de la bd en el desplegable
     private void cargarGruposMusculares() {
         listaNombresGrupos = new ArrayList<>();
         listaIdsGrupos = new ArrayList<>();
@@ -115,6 +115,7 @@ public class MainActivity extends AppCompatActivity {
         String nombre = etNombreEjercicio.getText().toString().trim();
 
         if (!nombre.isEmpty() && !listaIdsGrupos.isEmpty()) {
+            // Cojo el id? real según la posición del spinner?para que no haya confusion
             int posicion = spGrupoMuscular.getSelectedItemPosition();
             int idGrupoSeleccionado = listaIdsGrupos.get(posicion);
 
@@ -134,7 +135,7 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(this, "Ejercicio guardado: " + nombre, Toast.LENGTH_SHORT).show();
                 etNombreEjercicio.setText("");
             } else {
-                Toast.makeText(this, "Error al guardar", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Ese ejercicio ya existe", Toast.LENGTH_SHORT).show();
             }
         } else {
             Toast.makeText(this, "Escribe el nombre del ejercicio", Toast.LENGTH_SHORT).show();
@@ -147,8 +148,8 @@ public class MainActivity extends AppCompatActivity {
         if (!nombre.isEmpty()) {
             AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
             SQLiteDatabase db = admin.getReadableDatabase();
-           //join para sacar el nombre del grupo y no solo el número.Con esto teniamos problemas asi lo resolvemos
 
+            // Hago join para sacar el nombre del grupo y no solo el número
             Cursor cursor = db.rawQuery("SELECT e.nombre_ejercicio, g.nombre_grupo " +
                     "FROM ejercicios e " +
                     "JOIN grupos_musculares g ON e.id_grupo = g.id_grupo " +
@@ -168,8 +169,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // Cambio el grupo muscular del ejercicio que escriba
-
+    // Cambio el grupo muscular del ejercicio que se escriba
     private void modificarEjercicio() {
         String nombre = etNombreEjercicio.getText().toString().trim();
 
@@ -184,7 +184,7 @@ public class MainActivity extends AppCompatActivity {
             ContentValues valores = new ContentValues();
             valores.put("id_grupo", idGrupoSeleccionado);
 
-            int filas = db.update("ejercicios", valores, "nombre_ejercicio = ?", new String[]{nombre});
+            int filas = db.update("ejercicios", valores, "nombre_ejercicio = ? COLLATE NOCASE", new String[]{nombre});
             db.close();
 
             if (filas > 0) {
@@ -197,7 +197,8 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "Escribe el nombre del ejercicio a modificar", Toast.LENGTH_SHORT).show();
         }
     }
-    // Borro por nombre usando if
+
+    // Borro por nombre
     private void borrarEjercicio() {
         String nombre = etNombreEjercicio.getText().toString().trim();
 
@@ -205,7 +206,7 @@ public class MainActivity extends AppCompatActivity {
             AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
             SQLiteDatabase db = admin.getWritableDatabase();
 
-            int cantidad = db.delete("ejercicios", "nombre_ejercicio = ?", new String[]{nombre});
+            int cantidad = db.delete("ejercicios", "nombre_ejercicio = ? COLLATE NOCASE", new String[]{nombre});
             db.close();
 
             if (cantidad > 0) {
