@@ -3,6 +3,7 @@ package com.example.gymbyga;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.util.Log;
 import androidx.annotation.Nullable;
 
 public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
@@ -57,10 +58,13 @@ public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
         db.execSQL("INSERT INTO rutinas (nombre_rutina, descripcion) VALUES ('Full Body', 'Cuerpo completo')");
         db.execSQL("INSERT INTO rutinas (nombre_rutina, descripcion) VALUES ('Torso / Pierna', 'Dividida en dos días')");
         db.execSQL("INSERT INTO rutinas (nombre_rutina, descripcion) VALUES ('Empuje / Tirón', 'Push Pull Legs')");
+
+        Log.d("Gymbyga", "Base de datos creada con tablas y datos iniciales");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        Log.d("Gymbyga", "Actualizando BD de version " + oldVersion + " a " + newVersion);
         db.execSQL("DROP TABLE IF EXISTS registros");
         db.execSQL("DROP TABLE IF EXISTS rutinas");
         db.execSQL("DROP TABLE IF EXISTS ejercicios");

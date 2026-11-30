@@ -5,6 +5,7 @@ import android.content.DialogInterface;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -145,12 +146,14 @@ public class RutinasActivity extends AppCompatActivity {
                 pesoNum = Double.parseDouble(peso.replace(',', '.'));
                 repsNum = Integer.parseInt(reps);
             } catch (NumberFormatException e) {
+                Log.e("Gymbyga", "Formato numérico no válido al guardar serie");
                 Toast.makeText(this, "Introduce un peso y repeticiones válidos", Toast.LENGTH_SHORT).show();
                 return;
             }
 
             // Evito que guarden 0 o números negativos
             if (pesoNum <= 0 || repsNum <= 0) {
+                Log.e("Gymbyga", "Intento de guardar peso o repeticiones <= 0");
                 Toast.makeText(this, "El peso y las repeticiones deben ser mayores que 0", Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -182,11 +185,13 @@ public class RutinasActivity extends AppCompatActivity {
             db.close();
 
             if (res != -1) {
+                Log.d("Gymbyga", "Serie guardada, id=" + res);
                 Toast.makeText(this, "Serie guardada", Toast.LENGTH_SHORT).show();
                 etPeso.setText("");
                 etRepeticiones.setText("");
                 cargarHistorial();
             } else {
+                Log.e("Gymbyga", "Error al guardar la serie en SQLite");
                 Toast.makeText(this, "Error al guardar", Toast.LENGTH_SHORT).show();
             }
         } else {
@@ -235,6 +240,7 @@ public class RutinasActivity extends AppCompatActivity {
         db.close();
 
         if (filasBorradas > 0) {
+            Log.d("Gymbyga", "Series borradas: " + filasBorradas);
             Toast.makeText(this, "Series borradas: " + filasBorradas, Toast.LENGTH_SHORT).show();
             cargarHistorial();
         } else {

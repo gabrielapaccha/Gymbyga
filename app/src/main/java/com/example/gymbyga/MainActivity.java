@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -115,7 +116,7 @@ public class MainActivity extends AppCompatActivity {
         String nombre = etNombreEjercicio.getText().toString().trim();
 
         if (!nombre.isEmpty() && !listaIdsGrupos.isEmpty()) {
-            // Cojo el id? real según la posición del spinner?para que no haya confusion
+            // Cojo el id real según la posición del spinner
             int posicion = spGrupoMuscular.getSelectedItemPosition();
             int idGrupoSeleccionado = listaIdsGrupos.get(posicion);
 
@@ -132,9 +133,11 @@ public class MainActivity extends AppCompatActivity {
             db.close();
 
             if (resultado != -1) {
+                Log.d("Gymbyga", "Ejercicio guardado: " + nombre + " (id=" + resultado + ")");
                 Toast.makeText(this, "Ejercicio guardado: " + nombre, Toast.LENGTH_SHORT).show();
                 etNombreEjercicio.setText("");
             } else {
+                Log.e("Gymbyga", "No se pudo guardar (posible duplicado): " + nombre);
                 Toast.makeText(this, "Ese ejercicio ya existe", Toast.LENGTH_SHORT).show();
             }
         } else {
@@ -158,8 +161,10 @@ public class MainActivity extends AppCompatActivity {
             if (cursor.moveToFirst()) {
                 String ej = cursor.getString(0);
                 String grupo = cursor.getString(1);
+                Log.d("Gymbyga", "Ejercicio encontrado: " + ej + " (" + grupo + ")");
                 tvResultado.setText("Ejercicio: " + ej + "\nGrupo Muscular: " + grupo);
             } else {
+                Log.d("Gymbyga", "Búsqueda sin resultados para: " + nombre);
                 tvResultado.setText("No se encontró ningún ejercicio.");
             }
             cursor.close();
@@ -169,7 +174,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // Cambio el grupo muscular del ejercicio que se escriba
+    // Cambio el grupo muscular del ejercicio que escriba
     private void modificarEjercicio() {
         String nombre = etNombreEjercicio.getText().toString().trim();
 
@@ -188,9 +193,11 @@ public class MainActivity extends AppCompatActivity {
             db.close();
 
             if (filas > 0) {
+                Log.d("Gymbyga", "Ejercicio modificado: " + nombre + " -> " + nombreGrupo);
                 Toast.makeText(this, "Grupo muscular actualizado", Toast.LENGTH_SHORT).show();
                 tvResultado.setText("Actualizado: " + nombre + " -> " + nombreGrupo);
             } else {
+                Log.e("Gymbyga", "Error al modificar, no existe: " + nombre);
                 Toast.makeText(this, "No se encontró el ejercicio", Toast.LENGTH_SHORT).show();
             }
         } else {
@@ -198,7 +205,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // Borro por nombre
+    // Borro por nombre (SQLite borra sus series solo gracias al ON DELETE CASCADE)
     private void borrarEjercicio() {
         String nombre = etNombreEjercicio.getText().toString().trim();
 
@@ -210,10 +217,12 @@ public class MainActivity extends AppCompatActivity {
             db.close();
 
             if (cantidad > 0) {
+                Log.d("Gymbyga", "Ejercicio eliminado: " + nombre);
                 Toast.makeText(this, "Ejercicio eliminado", Toast.LENGTH_SHORT).show();
                 etNombreEjercicio.setText("");
-                tvResultado.setText("Ejercicio eliminado.");
+                tvResultado.setText("Ejercicio eliminado");
             } else {
+                Log.e("Gymbyga", "Error al borrar, no existe: " + nombre);
                 Toast.makeText(this, "No existe ese ejercicio", Toast.LENGTH_SHORT).show();
             }
         } else {
