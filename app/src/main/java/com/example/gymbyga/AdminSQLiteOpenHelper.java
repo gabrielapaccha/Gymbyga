@@ -9,7 +9,7 @@ import androidx.annotation.Nullable;
 public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "gymbyga.db";
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 4;
 
     public AdminSQLiteOpenHelper(@Nullable Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -26,13 +26,13 @@ public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
     public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE grupos_musculares (" +
                 "id_grupo INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                "nombre_grupo TEXT NOT NULL)");
+                "nombre_grupo TEXT NOT NULL UNIQUE COLLATE NOCASE)");
 
         db.execSQL("CREATE TABLE ejercicios (" +
                 "id_ejercicio INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "nombre_ejercicio TEXT NOT NULL UNIQUE COLLATE NOCASE, " +
                 "id_grupo INTEGER, " +
-                "FOREIGN KEY (id_grupo) REFERENCES grupos_musculares(id_grupo))");
+                "FOREIGN KEY (id_grupo) REFERENCES grupos_musculares(id_grupo) ON DELETE CASCADE)");
 
         db.execSQL("CREATE TABLE rutinas (" +
                 "id_rutina INTEGER PRIMARY KEY AUTOINCREMENT, " +

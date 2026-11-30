@@ -1,6 +1,7 @@
 package com.example.gymbyga;
 
 import android.content.ContentValues;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -13,6 +14,7 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 
@@ -21,6 +23,7 @@ public class MainActivity extends AppCompatActivity {
     private EditText etNombreEjercicio;
     private Spinner spGrupoMuscular;
     private Button btnGuardar, btnBuscar, btnModificar, btnBorrarEjercicio, btnIrARutinas, btnVolverLogin;
+    private Button btnNuevoGrupo, btnEditarGrupo, btnBorrarGrupo;
     private TextView tvResultado;
 
     // Guardo los nombres y los ids por separado para saber luego qué id toca según lo que elija en el spinner
@@ -40,6 +43,9 @@ public class MainActivity extends AppCompatActivity {
         btnBorrarEjercicio = findViewById(R.id.btnBorrarEjercicio);
         btnIrARutinas = findViewById(R.id.btnIrARutinas);
         btnVolverLogin = findViewById(R.id.btnVolverLogin);
+        btnNuevoGrupo = findViewById(R.id.btnNuevoGrupo);
+        btnEditarGrupo = findViewById(R.id.btnEditarGrupo);
+        btnBorrarGrupo = findViewById(R.id.btnBorrarGrupo);
         tvResultado = findViewById(R.id.tvResultado);
 
         cargarGruposMusculares();
@@ -50,6 +56,27 @@ public class MainActivity extends AppCompatActivity {
                 Intent intent = new Intent(MainActivity.this, LoginActivity.class);
                 startActivity(intent);
                 finish(); // cierro esta pantalla para no volver atrás sin contraseña
+            }
+        });
+
+        btnNuevoGrupo.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                nuevoGrupo();
+            }
+        });
+
+        btnEditarGrupo.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                renombrarGrupo();
+            }
+        });
+
+        btnBorrarGrupo.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                borrarGrupo();
             }
         });
 
@@ -110,6 +137,124 @@ public class MainActivity extends AppCompatActivity {
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, listaNombresGrupos);
         spGrupoMuscular.setAdapter(adapter);
+    }
+
+    // Abro un cuadro de diálogo para añadir un grupo muscular nuevo
+    private void nuevoGrupo() {
+        final EditText etNuevo = new EditText(this);
+        etNuevo.setHint("Ej. Abdomen, Cardio...");
+
+        AlertDialog.Builder alerta = new AlertDialog.Builder(this);
+        alerta.setTitle("Nuevo Grupo Muscular");
+        alerta.setView(etNuevo);
+        alerta.setPositiveButton("Guardar", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                String nombreNuevo = etNuevo.getText().toString().trim();
+                if (!nombreNuevo.isEmpty()) {
+                    AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(MainActivity.this);
+                    SQLiteDatabase db = admin.getWritableDatabase();
+
+                    ContentValues v = new ContentValues();
+                    v.put("nombre_grupo", nombreNuevo);
+
+                    long res = db.insert("grupos_musculares", null, v);
+                    db.close();
+
+                    if (res != -1) {
+                        Log.d("Gymbyga", "Grupo muscular creado: " + nombreNuevo);
+                        Toast.makeText(MainActivity.this, "Grupo añadido: " + nombreNuevo, Toast.LENGTH_SHORT).show();
+                        cargarGruposMusculares();
+                    } else {
+                        Log.e("Gymbyga", "Grupo duplicado: " + nombreNuevo);
+                        Toast.makeText(MainActivity.this, "Ese grupo ya existe", Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    Toast.makeText(MainActivity.this, "Escribe un nombre", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+        alerta.setNegativeButton("Cancelar", null);
+        alerta.show();
+    }
+
+    // Cambio el nombre del grupo muscular seleccionado en el spinner
+    private void renombrarGrupo() {
+        if (listaIdsGrupos.isEmpty()) {
+            Toast.makeText(this, "No hay grupos para renombrar", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        final int posicion = spGrupoMuscular.getSelectedItemPosition();
+        final int idGrupo = listaIdsGrupos.get(posicion);
+        final String nombreActual = listaNombresGrupos.get(posicion);
+
+        final EditText etEditar = new EditText(this);
+        etEditar.setText(nombreActual);
+
+        AlertDialog.Builder alerta = new AlertDialog.Builder(this);
+        alerta.setTitle("Renombrar Grupo");
+        alerta.setView(etEditar);
+        alerta.setPositiveButton("Actualizar", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                String nombreNuevo = etEditar.getText().toString().trim();
+                if (!nombreNuevo.isEmpty()) {
+                    AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(MainActivity.this);
+                    SQLiteDatabase db = admin.getWritableDatabase();
+
+                    ContentValues v = new ContentValues();
+                    v.put("nombre_grupo", nombreNuevo);
+
+                    int filas = db.update("grupos_musculares", v, "id_grupo = ?", new String[]{String.valueOf(idGrupo)});
+                    db.close();
+
+                    if (filas > 0) {
+                        Log.d("Gymbyga", "Grupo renombrado: " + nombreActual + " -> " + nombreNuevo);
+                        Toast.makeText(MainActivity.this, "Grupo actualizado", Toast.LENGTH_SHORT).show();
+                        cargarGruposMusculares();
+                    } else {
+                        Toast.makeText(MainActivity.this, "No se pudo actualizar (¿nombre repetido?)", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            }
+        });
+        alerta.setNegativeButton("Cancelar", null);
+        alerta.show();
+    }
+
+    // Borro el grupo muscular seleccionado tras pedir confirmación
+    private void borrarGrupo() {
+        if (listaIdsGrupos.isEmpty()) {
+            Toast.makeText(this, "No hay grupos para borrar", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        final int posicion = spGrupoMuscular.getSelectedItemPosition();
+        final int idGrupo = listaIdsGrupos.get(posicion);
+        final String nombreGrupo = listaNombresGrupos.get(posicion);
+
+        AlertDialog.Builder alerta = new AlertDialog.Builder(this);
+        alerta.setTitle("Borrar Grupo Muscular");
+        alerta.setMessage("¿Seguro que quieres borrar '" + nombreGrupo + "' y sus ejercicios asociados?");
+        alerta.setPositiveButton("Sí, borrar", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(MainActivity.this);
+                SQLiteDatabase db = admin.getWritableDatabase();
+
+                int filas = db.delete("grupos_musculares", "id_grupo = ?", new String[]{String.valueOf(idGrupo)});
+                db.close();
+
+                if (filas > 0) {
+                    Log.d("Gymbyga", "Grupo muscular eliminado: " + nombreGrupo);
+                    Toast.makeText(MainActivity.this, "Grupo eliminado", Toast.LENGTH_SHORT).show();
+                    cargarGruposMusculares();
+                }
+            }
+        });
+        alerta.setNegativeButton("Cancelar", null);
+        alerta.show();
     }
 
     private void guardarEjercicio() {
@@ -220,7 +365,7 @@ public class MainActivity extends AppCompatActivity {
                 Log.d("Gymbyga", "Ejercicio eliminado: " + nombre);
                 Toast.makeText(this, "Ejercicio eliminado", Toast.LENGTH_SHORT).show();
                 etNombreEjercicio.setText("");
-                tvResultado.setText("Ejercicio eliminado");
+                tvResultado.setText("Ejercicio eliminado.");
             } else {
                 Log.e("Gymbyga", "Error al borrar, no existe: " + nombre);
                 Toast.makeText(this, "No existe ese ejercicio", Toast.LENGTH_SHORT).show();
