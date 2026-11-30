@@ -1,133 +1,136 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#121212"
-    android:fillViewport="true">
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="#121212">
+
+    <Button
+        android:id="@+id/btnVolverMain"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:text="← Volver"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#2C2C2C"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Registro de Entrenamiento"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textColor="#FF6F00"
+        android:layout_gravity="center"
+        android:layout_marginBottom="12dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Selecciona la Rutina:"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:layout_marginBottom="4dp" />
+
+    <Spinner
+        android:id="@+id/spRutina"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="#2C2C2C"
+        android:layout_marginBottom="10dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Selecciona el Ejercicio:"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:layout_marginBottom="4dp" />
+
+    <Spinner
+        android:id="@+id/spEjercicio"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="#2C2C2C"
+        android:layout_marginBottom="10dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <Button
-            android:id="@+id/btnVolverMain"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:text="← Volver"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#2C2C2C"
-            android:layout_marginBottom="10dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Registro de Entrenamiento"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:textColor="#FF6F00"
-            android:layout_gravity="center"
-            android:layout_marginBottom="20dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Selecciona la Rutina:"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:layout_marginBottom="6dp" />
-
-        <Spinner
-            android:id="@+id/spRutina"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="#2C2C2C"
-            android:layout_marginBottom="15dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Selecciona el Ejercicio:"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:layout_marginBottom="6dp" />
-
-        <Spinner
-            android:id="@+id/spEjercicio"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="#2C2C2C"
-            android:layout_marginBottom="15dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Peso Utilizado (kg):"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
+        android:orientation="horizontal"
+        android:layout_marginBottom="12dp">
 
         <EditText
             android:id="@+id/etPeso"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:hint="Ej. 60.5"
+            android:hint="Peso (kg) Ej. 60.5"
             android:textColorHint="#B0B0B0"
             android:textColor="#FFFFFF"
             android:inputType="numberDecimal"
-            android:layout_marginBottom="15dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Repeticiones:"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
+            android:layout_marginEnd="8dp" />
 
         <EditText
             android:id="@+id/etRepeticiones"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:hint="Ej. 10"
+            android:hint="Reps Ej. 10"
             android:textColorHint="#B0B0B0"
             android:textColor="#FFFFFF"
-            android:inputType="number"
-            android:layout_marginBottom="20dp" />
+            android:inputType="number" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="14dp">
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnGuardarRegistro"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="48dp"
             android:background="@drawable/btn_degradado_naranja"
             android:text="Guardar Serie"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
             android:textStyle="bold"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginEnd="8dp" />
 
         <Button
             android:id="@+id/btnBorrarSeries"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="48dp"
             android:backgroundTint="#C62828"
             android:text="Eliminar Series"
             android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:layout_marginBottom="25dp" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#333333"
-            android:layout_marginBottom="20dp" />
-
-        <TextView
-            android:id="@+id/tvHistorial"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="15sp"
-            android:textColor="#B0B0B0"
-            android:text="Historial de series guardadas..." />
-
+            android:textStyle="bold" />
     </LinearLayout>
-</ScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#333333"
+        android:layout_marginBottom="10dp" />
+
+    <TextView
+        android:id="@+id/tvMarcaMaxima"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Marca máxima: 0.0 kg"
+        android:textColor="#FF6F00"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        android:layout_marginBottom="8dp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvHistorial"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+</LinearLayout>

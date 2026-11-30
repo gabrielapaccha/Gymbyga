@@ -7,6 +7,7 @@ public class Registro {
     private int repeticiones;
     private int idEjercicio;
     private int idRutina;
+    private String nombreRutina;
 
     public Registro(int idRegistro, String fecha, double pesoKg, int repeticiones, int idEjercicio, int idRutina) {
         this.idRegistro = idRegistro;
@@ -39,5 +40,13 @@ public class Registro {
 
     public int getIdRutina() {
         return idRutina;
+    }
+
+    public String getNombreRutina() {
+        return nombreRutina;
+    }
+
+    public void setNombreRutina(String nombreRutina) {
+        this.nombreRutina = nombreRutina;
     }
 }

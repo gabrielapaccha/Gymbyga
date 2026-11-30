@@ -16,6 +16,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -26,7 +28,10 @@ public class RutinasActivity extends AppCompatActivity {
     private Spinner spRutina, spEjercicio;
     private EditText etPeso, etRepeticiones;
     private Button btnGuardarRegistro, btnBorrarSeries, btnVolverMain;
-    private TextView tvHistorial;
+    private TextView tvMarcaMaxima;
+    private RecyclerView rvHistorial;
+    private RegistroAdapter adapterHistorial;
+
     private ArrayList<Rutina> listaRutinas;
     private ArrayList<Ejercicio> listaEjercicios;
     private ArrayList<Registro> listaRegistros;
@@ -43,11 +48,17 @@ public class RutinasActivity extends AppCompatActivity {
         btnGuardarRegistro = findViewById(R.id.btnGuardarRegistro);
         btnBorrarSeries = findViewById(R.id.btnBorrarSeries);
         btnVolverMain = findViewById(R.id.btnVolverMain);
-        tvHistorial = findViewById(R.id.tvHistorial);
+        tvMarcaMaxima = findViewById(R.id.tvMarcaMaxima);
+        rvHistorial = findViewById(R.id.rvHistorial);
 
         listaRutinas = new ArrayList<>();
         listaEjercicios = new ArrayList<>();
         listaRegistros = new ArrayList<>();
+
+        // Configuro el RecyclerView con su adaptador
+        rvHistorial.setLayoutManager(new LinearLayoutManager(this));
+        adapterHistorial = new RegistroAdapter(listaRegistros);
+        rvHistorial.setAdapter(adapterHistorial);
 
         cargarRutinasEnSpinner();
         cargarEjerciciosEnSpinner();
@@ -248,12 +259,13 @@ public class RutinasActivity extends AppCompatActivity {
         }
     }
 
-    // Filtro el historial por el ejercicio elegido en el spinner y saco su marca máxima
+    // Filtro el historial por el ejercicio elegido en el spinner y actualizo el RecyclerView
     private void cargarHistorial() {
         listaRegistros.clear();
 
         if (listaEjercicios.isEmpty()) {
-            tvHistorial.setText("Crea primero algún ejercicio para ver tu progreso.");
+            tvMarcaMaxima.setText("Crea primero algún ejercicio para ver tu progreso.");
+            adapterHistorial.notifyDataSetChanged();
             return;
         }
 
@@ -271,15 +283,14 @@ public class RutinasActivity extends AppCompatActivity {
         }
         cursorMax.close();
 
+        tvMarcaMaxima.setText("Marca máxima (" + ejercicioSeleccionado.getNombreEjercicio() + "): " + marcaMaxima + " kg");
+
         // Cargo las series solo de este ejercicio ordenadas en el tiempo
         Cursor cursor = db.rawQuery("SELECT r.id_registro, r.fecha, r.peso_kg, r.repeticiones, r.id_ejercicio, r.id_rutina, ru.nombre_rutina " +
                 "FROM registros r " +
                 "JOIN rutinas ru ON r.id_rutina = ru.id_rutina " +
                 "WHERE r.id_ejercicio = ? " +
                 "ORDER BY r.id_registro ASC", new String[]{idEjStr});
-
-        String textoHistorial = "--- PROGRESO: " + ejercicioSeleccionado.getNombreEjercicio().toUpperCase() + " ---\n"
-                + "Marca máxima: " + marcaMaxima + " kg\n\n";
 
         if (cursor.moveToFirst()) {
             do {
@@ -291,18 +302,14 @@ public class RutinasActivity extends AppCompatActivity {
                         cursor.getInt(4),
                         cursor.getInt(5)
                 );
+                reg.setNombreRutina(cursor.getString(6));
                 listaRegistros.add(reg);
-
-                textoHistorial += reg.getFecha() + " [" + cursor.getString(6) + "] -> "
-                        + reg.getPesoKg() + " kg x "
-                        + reg.getRepeticiones() + " reps\n";
             } while (cursor.moveToNext());
-        } else {
-            textoHistorial += "Aún no hay series guardadas para este ejercicio.";
         }
 
-        tvHistorial.setText(textoHistorial);
         cursor.close();
         db.close();
+
+        adapterHistorial.notifyDataSetChanged();
     }
 }
