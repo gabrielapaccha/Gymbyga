@@ -45,18 +45,16 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="ID del Grupo Muscular (1: Pecho, 2: Espalda, 3: Pierna...):"
+        android:text="Grupo Muscular:"
         android:textColor="#FFFFFF"
-        android:textStyle="bold" />
+        android:textStyle="bold"
+        android:layout_marginBottom="6dp" />
 
-    <EditText
-        android:id="@+id/etIdGrupo"
+    <Spinner
+        android:id="@+id/spGrupoMuscular"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Ej. 1"
-        android:textColorHint="#B0B0B0"
-        android:textColor="#FFFFFF"
-        android:inputType="number"
+        android:layout_height="48dp"
+        android:background="#2C2C2C"
         android:layout_marginBottom="20dp" />
 
     <LinearLayout

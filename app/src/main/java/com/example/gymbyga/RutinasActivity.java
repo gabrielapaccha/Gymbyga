@@ -6,8 +6,10 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
@@ -19,9 +21,11 @@ import java.util.Locale;
 
 public class RutinasActivity extends AppCompatActivity {
 
-    private EditText etIdEjercicio, etPeso, etRepeticiones;
+    private Spinner spEjercicio;
+    private EditText etPeso, etRepeticiones;
     private Button btnGuardarRegistro, btnBorrarRutina, btnVolverMain;
     private TextView tvHistorial;
+    private ArrayList<Ejercicio> listaEjercicios;
     private ArrayList<Registro> listaRegistros;
 
     @Override
@@ -29,7 +33,7 @@ public class RutinasActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_rutinas);
 
-        etIdEjercicio = findViewById(R.id.etIdEjercicio);
+        spEjercicio = findViewById(R.id.spEjercicio);
         etPeso = findViewById(R.id.etPeso);
         etRepeticiones = findViewById(R.id.etRepeticiones);
         btnGuardarRegistro = findViewById(R.id.btnGuardarRegistro);
@@ -37,7 +41,10 @@ public class RutinasActivity extends AppCompatActivity {
         btnVolverMain = findViewById(R.id.btnVolverMain);
         tvHistorial = findViewById(R.id.tvHistorial);
 
+        listaEjercicios = new ArrayList<>();
         listaRegistros = new ArrayList<>();
+
+        cargarEjerciciosEnSpinner();
 
         btnVolverMain.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -63,12 +70,36 @@ public class RutinasActivity extends AppCompatActivity {
         cargarHistorial();
     }
 
+    private void cargarEjerciciosEnSpinner() {
+        listaEjercicios.clear();
+        AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
+        SQLiteDatabase db = admin.getReadableDatabase();
+
+        Cursor cursor = db.rawQuery("SELECT id_ejercicio, nombre_ejercicio, id_grupo FROM ejercicios", null);
+        if (cursor.moveToFirst()) {
+            do {
+                Ejercicio ej = new Ejercicio(cursor.getInt(0), cursor.getString(1), cursor.getInt(2));
+                listaEjercicios.add(ej);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        db.close();
+
+        ArrayAdapter<Ejercicio> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, listaEjercicios);
+        spEjercicio.setAdapter(adapter);
+    }
+
     private void guardarRegistro() {
-        String idEj = etIdEjercicio.getText().toString().trim();
+        if (listaEjercicios.isEmpty()) {
+            Toast.makeText(this, "Primero crea algún ejercicio en la pantalla anterior", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         String peso = etPeso.getText().toString().trim();
         String reps = etRepeticiones.getText().toString().trim();
 
-        if (!idEj.isEmpty() && !peso.isEmpty() && !reps.isEmpty()) {
+        if (!peso.isEmpty() && !reps.isEmpty()) {
+            Ejercicio ejercicioSeleccionado = (Ejercicio) spEjercicio.getSelectedItem();
             String fechaActual = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
 
             Registro nuevoRegistro = new Registro(
@@ -76,7 +107,7 @@ public class RutinasActivity extends AppCompatActivity {
                     fechaActual,
                     Double.parseDouble(peso),
                     Integer.parseInt(reps),
-                    Integer.parseInt(idEj),
+                    ejercicioSeleccionado.getIdEjercicio(),
                     1
             );
 
@@ -102,50 +133,51 @@ public class RutinasActivity extends AppCompatActivity {
                 Toast.makeText(this, "Error al guardar", Toast.LENGTH_SHORT).show();
             }
         } else {
-            Toast.makeText(this, "Completa todos los campos", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Completa el peso y las repeticiones", Toast.LENGTH_SHORT).show();
         }
     }
 
     private void confirmarBorrado() {
-        final String idEj = etIdEjercicio.getText().toString().trim();
-        String mensaje;
-
-        if (idEj.isEmpty()) {
-            mensaje = "¿Quieres borrar todas las series de la rutina?";
-        } else {
-            mensaje = "¿Quieres borrar las series del ejercicio con ID " + idEj + "?";
+        if (listaEjercicios.isEmpty()) {
+            Toast.makeText(this, "No hay ejercicios registrados", Toast.LENGTH_SHORT).show();
+            return;
         }
 
+        final Ejercicio ejercicioSeleccionado = (Ejercicio) spEjercicio.getSelectedItem();
+
         AlertDialog.Builder alerta = new AlertDialog.Builder(this);
-        alerta.setTitle("Borrar rutina");
-        alerta.setMessage(mensaje);
-        alerta.setPositiveButton("Sí", new DialogInterface.OnClickListener() {
+        alerta.setTitle("Borrar series");
+        alerta.setMessage("¿Qué quieres borrar?");
+        alerta.setPositiveButton("Solo de " + ejercicioSeleccionado.getNombreEjercicio(), new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
-                borrarRegistros(idEj);
+                borrarRegistros(ejercicioSeleccionado.getIdEjercicio());
+            }
+        });
+        alerta.setNeutralButton("Borrar TODAS", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                borrarRegistros(-1);
             }
         });
         alerta.setNegativeButton("Cancelar", null);
         alerta.show();
     }
 
-    private void borrarRegistros(String idEj) {
+    private void borrarRegistros(int idEjercicio) {
         AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
         SQLiteDatabase db = admin.getWritableDatabase();
 
         int filasBorradas;
-        if (idEj.isEmpty()) {
+        if (idEjercicio == -1) {
             filasBorradas = db.delete("registros", null, null);
         } else {
-            filasBorradas = db.delete("registros", "id_ejercicio = ?", new String[]{idEj});
+            filasBorradas = db.delete("registros", "id_ejercicio = ?", new String[]{String.valueOf(idEjercicio)});
         }
         db.close();
 
         if (filasBorradas > 0) {
             Toast.makeText(this, "Series borradas: " + filasBorradas, Toast.LENGTH_SHORT).show();
-            etIdEjercicio.setText("");
-            etPeso.setText("");
-            etRepeticiones.setText("");
             cargarHistorial();
         } else {
             Toast.makeText(this, "No hay series para borrar", Toast.LENGTH_SHORT).show();
@@ -175,8 +207,7 @@ public class RutinasActivity extends AppCompatActivity {
                 );
                 listaRegistros.add(reg);
 
-                textoHistorial += "[ID Ej: " + reg.getIdEjercicio() + "] "
-                        + reg.getFecha() + " - "
+                textoHistorial += reg.getFecha() + " - "
                         + cursor.getString(2) + ": "
                         + reg.getPesoKg() + " kg x "
                         + reg.getRepeticiones() + " reps\n";

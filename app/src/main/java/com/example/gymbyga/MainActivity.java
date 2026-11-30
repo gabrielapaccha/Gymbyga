@@ -6,17 +6,24 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
 
-    private EditText etNombreEjercicio, etIdGrupo;
+    private EditText etNombreEjercicio;
+    private Spinner spGrupoMuscular;
     private Button btnGuardar, btnBuscar, btnModificar, btnBorrarEjercicio, btnIrARutinas, btnVolverLogin;
     private TextView tvResultado;
+
+    private ArrayList<String> listaNombresGrupos;
+    private ArrayList<Integer> listaIdsGrupos;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,7 +31,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         etNombreEjercicio = findViewById(R.id.etNombreEjercicio);
-        etIdGrupo = findViewById(R.id.etIdGrupo);
+        spGrupoMuscular = findViewById(R.id.spGrupoMuscular);
         btnGuardar = findViewById(R.id.btnGuardar);
         btnBuscar = findViewById(R.id.btnBuscar);
         btnModificar = findViewById(R.id.btnModificar);
@@ -32,6 +39,8 @@ public class MainActivity extends AppCompatActivity {
         btnIrARutinas = findViewById(R.id.btnIrARutinas);
         btnVolverLogin = findViewById(R.id.btnVolverLogin);
         tvResultado = findViewById(R.id.tvResultado);
+
+        cargarGruposMusculares();
 
         btnVolverLogin.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -79,12 +88,35 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void cargarGruposMusculares() {
+        listaNombresGrupos = new ArrayList<>();
+        listaIdsGrupos = new ArrayList<>();
+
+        AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
+        SQLiteDatabase db = admin.getReadableDatabase();
+
+        Cursor cursor = db.rawQuery("SELECT id_grupo, nombre_grupo FROM grupos_musculares", null);
+        if (cursor.moveToFirst()) {
+            do {
+                listaIdsGrupos.add(cursor.getInt(0));
+                listaNombresGrupos.add(cursor.getString(1));
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        db.close();
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, listaNombresGrupos);
+        spGrupoMuscular.setAdapter(adapter);
+    }
+
     private void guardarEjercicio() {
         String nombre = etNombreEjercicio.getText().toString().trim();
-        String idGrupoStr = etIdGrupo.getText().toString().trim();
 
-        if (!nombre.isEmpty() && !idGrupoStr.isEmpty()) {
-            Ejercicio nuevoEjercicio = new Ejercicio(0, nombre, Integer.parseInt(idGrupoStr));
+        if (!nombre.isEmpty() && !listaIdsGrupos.isEmpty()) {
+            int posicion = spGrupoMuscular.getSelectedItemPosition();
+            int idGrupoSeleccionado = listaIdsGrupos.get(posicion);
+
+            Ejercicio nuevoEjercicio = new Ejercicio(0, nombre, idGrupoSeleccionado);
 
             AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
             SQLiteDatabase db = admin.getWritableDatabase();
@@ -97,14 +129,13 @@ public class MainActivity extends AppCompatActivity {
             db.close();
 
             if (resultado != -1) {
-                Toast.makeText(this, "Ejercicio guardado (ID: " + resultado + ")", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Ejercicio guardado: " + nombre, Toast.LENGTH_SHORT).show();
                 etNombreEjercicio.setText("");
-                etIdGrupo.setText("");
             } else {
                 Toast.makeText(this, "Error al guardar", Toast.LENGTH_SHORT).show();
             }
         } else {
-            Toast.makeText(this, "Rellena todos los campos", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Escribe el nombre del ejercicio", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -115,16 +146,15 @@ public class MainActivity extends AppCompatActivity {
             AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
             SQLiteDatabase db = admin.getReadableDatabase();
 
-            Cursor cursor = db.rawQuery("SELECT e.id_ejercicio, e.nombre_ejercicio, g.nombre_grupo " +
+            Cursor cursor = db.rawQuery("SELECT e.nombre_ejercicio, g.nombre_grupo " +
                     "FROM ejercicios e " +
                     "JOIN grupos_musculares g ON e.id_grupo = g.id_grupo " +
                     "WHERE e.nombre_ejercicio LIKE ?", new String[]{"%" + nombre + "%"});
 
             if (cursor.moveToFirst()) {
-                int id = cursor.getInt(0);
-                String ej = cursor.getString(1);
-                String grupo = cursor.getString(2);
-                tvResultado.setText("ID: " + id + "\nEjercicio: " + ej + "\nGrupo Muscular: " + grupo);
+                String ej = cursor.getString(0);
+                String grupo = cursor.getString(1);
+                tvResultado.setText("Ejercicio: " + ej + "\nGrupo Muscular: " + grupo);
             } else {
                 tvResultado.setText("No se encontró ningún ejercicio.");
             }
@@ -137,26 +167,29 @@ public class MainActivity extends AppCompatActivity {
 
     private void modificarEjercicio() {
         String nombre = etNombreEjercicio.getText().toString().trim();
-        String idGrupoStr = etIdGrupo.getText().toString().trim();
 
-        if (!nombre.isEmpty() && !idGrupoStr.isEmpty()) {
+        if (!nombre.isEmpty() && !listaIdsGrupos.isEmpty()) {
+            int posicion = spGrupoMuscular.getSelectedItemPosition();
+            int idGrupoSeleccionado = listaIdsGrupos.get(posicion);
+            String nombreGrupo = listaNombresGrupos.get(posicion);
+
             AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
             SQLiteDatabase db = admin.getWritableDatabase();
 
             ContentValues valores = new ContentValues();
-            valores.put("id_grupo", Integer.parseInt(idGrupoStr));
+            valores.put("id_grupo", idGrupoSeleccionado);
 
             int filas = db.update("ejercicios", valores, "nombre_ejercicio = ?", new String[]{nombre});
             db.close();
 
             if (filas > 0) {
                 Toast.makeText(this, "Grupo muscular actualizado", Toast.LENGTH_SHORT).show();
-                tvResultado.setText("Ejercicio actualizado: " + nombre + " (Nuevo grupo: " + idGrupoStr + ")");
+                tvResultado.setText("Actualizado: " + nombre + " -> " + nombreGrupo);
             } else {
                 Toast.makeText(this, "No se encontró el ejercicio", Toast.LENGTH_SHORT).show();
             }
         } else {
-            Toast.makeText(this, "Escribe el nombre y el nuevo ID de grupo", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Escribe el nombre del ejercicio a modificar", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -173,7 +206,6 @@ public class MainActivity extends AppCompatActivity {
             if (cantidad > 0) {
                 Toast.makeText(this, "Ejercicio eliminado", Toast.LENGTH_SHORT).show();
                 etNombreEjercicio.setText("");
-                etIdGrupo.setText("");
                 tvResultado.setText("Ejercicio eliminado.");
             } else {
                 Toast.makeText(this, "No existe ese ejercicio", Toast.LENGTH_SHORT).show();

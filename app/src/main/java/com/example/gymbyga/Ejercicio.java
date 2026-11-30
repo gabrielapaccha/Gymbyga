@@ -34,4 +34,9 @@ public class Ejercicio {
     public void setIdGrupo(int idGrupo) {
         this.idGrupo = idGrupo;
     }
+
+    @Override
+    public String toString() {
+        return nombreEjercicio;
+    }
 }
