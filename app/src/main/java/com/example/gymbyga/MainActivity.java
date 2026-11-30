@@ -21,6 +21,8 @@ public class MainActivity extends AppCompatActivity {
     private Spinner spGrupoMuscular;
     private Button btnGuardar, btnBuscar, btnModificar, btnBorrarEjercicio, btnIrARutinas, btnVolverLogin;
     private TextView tvResultado;
+    // Guardo los nmbres y los ids por separado para saber luego qué id toca según lo que elija en el spinner
+
 
     private ArrayList<String> listaNombresGrupos;
     private ArrayList<Integer> listaIdsGrupos;
@@ -87,7 +89,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
     }
-
+    //Cargar los grupos de la bd en el desplegable
     private void cargarGruposMusculares() {
         listaNombresGrupos = new ArrayList<>();
         listaIdsGrupos = new ArrayList<>();
@@ -145,6 +147,7 @@ public class MainActivity extends AppCompatActivity {
         if (!nombre.isEmpty()) {
             AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
             SQLiteDatabase db = admin.getReadableDatabase();
+           //join para sacar el nombre del grupo y no solo el número.Con esto teniamos problemas asi lo resolvemos
 
             Cursor cursor = db.rawQuery("SELECT e.nombre_ejercicio, g.nombre_grupo " +
                     "FROM ejercicios e " +
@@ -164,6 +167,8 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "Introduce el nombre a buscar", Toast.LENGTH_SHORT).show();
         }
     }
+
+    // Cambio el grupo muscular del ejercicio que escriba
 
     private void modificarEjercicio() {
         String nombre = etNombreEjercicio.getText().toString().trim();
@@ -192,7 +197,7 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "Escribe el nombre del ejercicio a modificar", Toast.LENGTH_SHORT).show();
         }
     }
-
+    // Borro por nombre usando if
     private void borrarEjercicio() {
         String nombre = etNombreEjercicio.getText().toString().trim();
 
