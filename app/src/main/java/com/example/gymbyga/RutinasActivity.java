@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -49,6 +50,18 @@ public class RutinasActivity extends AppCompatActivity {
 
         cargarRutinasEnSpinner();
         cargarEjerciciosEnSpinner();
+
+        // Actualizo el historial cada vez que cambio de ejercicio en el desplegable
+        spEjercicio.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                cargarHistorial();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
 
         btnVolverMain.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -181,7 +194,7 @@ public class RutinasActivity extends AppCompatActivity {
         }
     }
 
-    // Pregunto antes de borrar para no hacerlo sin querer por si me equivoco
+    // Pregunto antes de borrar para no hacerlo sin querer
     private void confirmarBorrado() {
         if (listaEjercicios.isEmpty()) {
             Toast.makeText(this, "No hay ejercicios registrados", Toast.LENGTH_SHORT).show();
@@ -229,38 +242,57 @@ public class RutinasActivity extends AppCompatActivity {
         }
     }
 
-    // Hago join con ejercicios y rutinas para mostrar los nombres en el historial
+    // Filtro el historial por el ejercicio elegido en el spinner y saco su marca máxima
     private void cargarHistorial() {
         listaRegistros.clear();
+
+        if (listaEjercicios.isEmpty()) {
+            tvHistorial.setText("Crea primero algún ejercicio para ver tu progreso.");
+            return;
+        }
+
+        Ejercicio ejercicioSeleccionado = (Ejercicio) spEjercicio.getSelectedItem();
+        String idEjStr = String.valueOf(ejercicioSeleccionado.getIdEjercicio());
+
         AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this);
         SQLiteDatabase db = admin.getReadableDatabase();
 
-        Cursor cursor = db.rawQuery("SELECT r.id_registro, r.fecha, e.nombre_ejercicio, r.peso_kg, r.repeticiones, e.id_ejercicio, r.id_rutina, ru.nombre_rutina " +
-                "FROM registros r " +
-                "JOIN ejercicios e ON r.id_ejercicio = e.id_ejercicio " +
-                "JOIN rutinas ru ON r.id_rutina = ru.id_rutina " +
-                "ORDER BY r.id_registro DESC", null);
+        // Saco el peso máximo levantado en este ejercicio
+        double marcaMaxima = 0;
+        Cursor cursorMax = db.rawQuery("SELECT MAX(peso_kg) FROM registros WHERE id_ejercicio = ?", new String[]{idEjStr});
+        if (cursorMax.moveToFirst() && !cursorMax.isNull(0)) {
+            marcaMaxima = cursorMax.getDouble(0);
+        }
+        cursorMax.close();
 
-        String textoHistorial = "--- ÚLTIMAS SERIES ---\n\n";
+        // Cargo las series solo de este ejercicio ordenadas en el tiempo
+        Cursor cursor = db.rawQuery("SELECT r.id_registro, r.fecha, r.peso_kg, r.repeticiones, r.id_ejercicio, r.id_rutina, ru.nombre_rutina " +
+                "FROM registros r " +
+                "JOIN rutinas ru ON r.id_rutina = ru.id_rutina " +
+                "WHERE r.id_ejercicio = ? " +
+                "ORDER BY r.id_registro ASC", new String[]{idEjStr});
+
+        String textoHistorial = "--- PROGRESO: " + ejercicioSeleccionado.getNombreEjercicio().toUpperCase() + " ---\n"
+                + "Marca máxima: " + marcaMaxima + " kg\n\n";
+
         if (cursor.moveToFirst()) {
             do {
                 Registro reg = new Registro(
                         cursor.getInt(0),
                         cursor.getString(1),
-                        cursor.getDouble(3),
+                        cursor.getDouble(2),
+                        cursor.getInt(3),
                         cursor.getInt(4),
-                        cursor.getInt(5),
-                        cursor.getInt(6)
+                        cursor.getInt(5)
                 );
                 listaRegistros.add(reg);
 
-                textoHistorial += reg.getFecha() + " [" + cursor.getString(7) + "] "
-                        + cursor.getString(2) + ": "
+                textoHistorial += reg.getFecha() + " [" + cursor.getString(6) + "] -> "
                         + reg.getPesoKg() + " kg x "
                         + reg.getRepeticiones() + " reps\n";
             } while (cursor.moveToNext());
         } else {
-            textoHistorial += "Aún no hay registros guardados.";
+            textoHistorial += "Aún no hay series guardadas para este ejercicio.";
         }
 
         tvHistorial.setText(textoHistorial);
