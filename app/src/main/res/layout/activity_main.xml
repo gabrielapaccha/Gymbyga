@@ -1,169 +1,175 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="20dp"
-    android:background="#121212">
-
-    <Button
-        android:id="@+id/btnVolverLogin"
-        android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:text="← Salir"
-        android:textColor="#FFFFFF"
-        android:backgroundTint="#2C2C2C"
-        android:layout_marginBottom="10dp" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Gymbyga - Gestión de Ejercicios"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        android:textColor="#FF6F00"
-        android:layout_gravity="center"
-        android:layout_marginBottom="16dp" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Grupo Muscular:"
-        android:textColor="#FFFFFF"
-        android:textStyle="bold"
-        android:layout_marginBottom="6dp" />
-
-    <Spinner
-        android:id="@+id/spGrupoMuscular"
-        android:layout_width="match_parent"
-        android:layout_height="46dp"
-        android:background="#2C2C2C"
-        android:layout_marginBottom="8dp" />
+    android:background="@color/fondo_oscuro"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginBottom="16dp">
+        android:orientation="vertical"
+        android:padding="20dp">
 
         <Button
-            android:id="@+id/btnNuevoGrupo"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="40dp"
-            android:text="+ Grupo"
-            android:textSize="12sp"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#2C2C2C"
-            android:layout_marginEnd="6dp" />
+            android:id="@+id/btnVolverLogin"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="← Salir"
+            android:textColor="@color/blanco"
+            android:backgroundTint="@color/fondo_input"
+            android:layout_marginBottom="10dp" />
 
-        <Button
-            android:id="@+id/btnEditarGrupo"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="40dp"
-            android:text="Renombrar"
-            android:textSize="12sp"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#2C2C2C"
-            android:layout_marginEnd="6dp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Gymbyga - Gestión de Ejercicios"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="@color/naranja_gymbyga"
+            android:layout_gravity="center"
+            android:layout_marginBottom="16dp" />
 
-        <Button
-            android:id="@+id/btnBorrarGrupo"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="40dp"
-            android:text="Borrar Grupo"
-            android:textSize="12sp"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#8E2424" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Grupo Muscular:"
+            android:textColor="@color/blanco"
+            android:textStyle="bold"
+            android:layout_marginBottom="6dp" />
+
+        <Spinner
+            android:id="@+id/spGrupoMuscular"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@color/fondo_input"
+            android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
+
+            <Button
+                android:id="@+id/btnNuevoGrupo"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
+                android:text="+ Grupo"
+                android:textSize="12sp"
+                android:textColor="@color/blanco"
+                android:backgroundTint="@color/fondo_input"
+                android:layout_marginEnd="6dp" />
+
+            <Button
+                android:id="@+id/btnEditarGrupo"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
+                android:text="Renombrar"
+                android:textSize="12sp"
+                android:textColor="@color/blanco"
+                android:backgroundTint="@color/fondo_input"
+                android:layout_marginEnd="6dp" />
+
+            <Button
+                android:id="@+id/btnBorrarGrupo"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
+                android:text="Borrar Grupo"
+                android:textSize="12sp"
+                android:textColor="@color/blanco"
+                android:backgroundTint="@color/rojo_suave" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Nombre del Ejercicio:"
+            android:textColor="@color/blanco"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etNombreEjercicio"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:hint="Ej. Press Banca, Sentadilla..."
+            android:textColorHint="@color/gris_texto"
+            android:textColor="@color/blanco"
+            android:inputType="textCapWords"
+            android:layout_marginBottom="16dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="8dp">
+
+            <Button
+                android:id="@+id/btnGuardar"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
+                android:text="Guardar"
+                android:layout_marginEnd="6dp" />
+
+            <Button
+                android:id="@+id/btnBuscar"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
+                android:text="Buscar" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <Button
+                android:id="@+id/btnModificar"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
+                android:backgroundTint="@color/naranja_modificar"
+                android:textColor="@color/blanco"
+                android:text="Modificar"
+                android:layout_marginEnd="6dp" />
+
+            <Button
+                android:id="@+id/btnBorrarEjercicio"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
+                android:backgroundTint="@color/rojo_borrar"
+                android:textColor="@color/blanco"
+                android:text="Borrar" />
+        </LinearLayout>
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnIrARutinas"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/btn_degradado_naranja"
+            android:text="Ir a Registro de Rutinas y Series"
+            android:textColor="@color/blanco"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvResultado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:textSize="15sp"
+            android:textColor="@color/gris_texto"
+            android:textStyle="italic"
+            android:text="Los resultados se mostrarán aquí..." />
+
     </LinearLayout>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Nombre del Ejercicio:"
-        android:textColor="#FFFFFF"
-        android:textStyle="bold" />
-
-    <EditText
-        android:id="@+id/etNombreEjercicio"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Ej. Press Banca, Sentadilla..."
-        android:textColorHint="#B0B0B0"
-        android:textColor="#FFFFFF"
-        android:inputType="textPersonName"
-        android:layout_marginBottom="16dp" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:layout_marginBottom="8dp">
-
-        <Button
-            android:id="@+id/btnGuardar"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:text="Guardar"
-            android:layout_marginEnd="6dp" />
-
-        <Button
-            android:id="@+id/btnBuscar"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:text="Buscar" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center">
-
-        <Button
-            android:id="@+id/btnModificar"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#EF6C00"
-            android:textColor="#FFFFFF"
-            android:text="Modificar"
-            android:layout_marginEnd="6dp" />
-
-        <Button
-            android:id="@+id/btnBorrarEjercicio"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#C62828"
-            android:textColor="#FFFFFF"
-            android:text="Borrar" />
-    </LinearLayout>
-
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btnIrARutinas"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/btn_degradado_naranja"
-        android:text="Ir a Registro de Rutinas y Series"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tvResultado"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:textSize="15sp"
-        android:textColor="#B0B0B0"
-        android:textStyle="italic"
-        android:text="Los resultados se mostrarán aquí..." />
-
-</LinearLayout>
+</ScrollView>

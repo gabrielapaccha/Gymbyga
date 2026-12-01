@@ -4,15 +4,15 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="20dp"
-    android:background="#121212">
+    android:background="@color/fondo_oscuro">
 
     <Button
         android:id="@+id/btnVolverMain"
         android:layout_width="wrap_content"
-        android:layout_height="40dp"
+        android:layout_height="48dp"
         android:text="← Volver"
-        android:textColor="#FFFFFF"
-        android:backgroundTint="#2C2C2C"
+        android:textColor="@color/blanco"
+        android:backgroundTint="@color/fondo_input"
         android:layout_marginBottom="8dp" />
 
     <TextView
@@ -21,7 +21,7 @@
         android:text="Registro de Entrenamiento"
         android:textSize="20sp"
         android:textStyle="bold"
-        android:textColor="#FF6F00"
+        android:textColor="@color/naranja_gymbyga"
         android:layout_gravity="center"
         android:layout_marginBottom="12dp" />
 
@@ -29,30 +29,30 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Selecciona la Rutina:"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/blanco"
         android:textStyle="bold"
         android:layout_marginBottom="4dp" />
 
     <Spinner
         android:id="@+id/spRutina"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:background="#2C2C2C"
+        android:layout_height="48dp"
+        android:background="@color/fondo_input"
         android:layout_marginBottom="10dp" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Selecciona el Ejercicio:"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/blanco"
         android:textStyle="bold"
         android:layout_marginBottom="4dp" />
 
     <Spinner
         android:id="@+id/spEjercicio"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:background="#2C2C2C"
+        android:layout_height="48dp"
+        android:background="@color/fondo_input"
         android:layout_marginBottom="10dp" />
 
     <LinearLayout
@@ -65,10 +65,10 @@
             android:id="@+id/etPeso"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:hint="Peso (kg) Ej. 60.5"
-            android:textColorHint="#B0B0B0"
-            android:textColor="#FFFFFF"
+            android:textColorHint="@color/gris_texto"
+            android:textColor="@color/blanco"
             android:inputType="numberDecimal"
             android:layout_marginEnd="8dp" />
 
@@ -76,10 +76,10 @@
             android:id="@+id/etRepeticiones"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:hint="Reps Ej. 10"
-            android:textColorHint="#B0B0B0"
-            android:textColor="#FFFFFF"
+            android:textColorHint="@color/gris_texto"
+            android:textColor="@color/blanco"
             android:inputType="number" />
     </LinearLayout>
 
@@ -96,7 +96,7 @@
             android:layout_height="48dp"
             android:background="@drawable/btn_degradado_naranja"
             android:text="Guardar Serie"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/blanco"
             android:textStyle="bold"
             android:layout_marginEnd="8dp" />
 
@@ -105,16 +105,16 @@
             android:layout_width="0dp"
             android:layout_weight="1"
             android:layout_height="48dp"
-            android:backgroundTint="#C62828"
+            android:backgroundTint="@color/rojo_borrar"
             android:text="Eliminar Series"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/blanco"
             android:textStyle="bold" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#333333"
+        android:background="@color/linea_separadora"
         android:layout_marginBottom="10dp" />
 
     <TextView
@@ -122,7 +122,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Marca máxima: 0.0 kg"
-        android:textColor="#FF6F00"
+        android:textColor="@color/naranja_gymbyga"
         android:textStyle="bold"
         android:textSize="16sp"
         android:layout_marginBottom="8dp" />
