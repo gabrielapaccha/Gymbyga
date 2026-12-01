@@ -327,7 +327,7 @@ public class RutinasActivity extends AppCompatActivity {
         }
     }
 
-    // Filtro el historial por el ejercicio elegido en el spinner y actualizo el RecyclerView
+    // Filtro el historial por el ejercicio
     private void cargarHistorial() {
         listaRegistros.clear();
 
@@ -353,7 +353,7 @@ public class RutinasActivity extends AppCompatActivity {
 
         tvMarcaMaxima.setText("Marca máxima (" + ejercicioSeleccionado.getNombreEjercicio() + "): " + marcaMaxima + " kg");
 
-        // Cargo las series solo de este ejercicio ordenadas en el tiempo
+        // Cargo las series solo de este ejercicio
         Cursor cursor = db.rawQuery("SELECT r.id_registro, r.fecha, r.peso_kg, r.repeticiones, r.id_ejercicio, r.id_rutina, ru.nombre_rutina " +
                 "FROM registros r " +
                 "JOIN rutinas ru ON r.id_rutina = ru.id_rutina " +
