@@ -27,17 +27,14 @@ public class LoginActivity extends AppCompatActivity {
             public void onClick(View v) {
                 String password = etContrasena.getText().toString().trim();
 
-                if (password.isEmpty()) {
-                    Log.w("Gymbyga", "Intento de acceso con campo vacío");
-                    Toast.makeText(LoginActivity.this, "Escribe una contraseña", Toast.LENGTH_SHORT).show();
-                } else if (password.equals("1234")) {
+                if (password.equals("1234")) {
                     Log.d("Gymbyga", "Acceso correcto al sistema");
                     Toast.makeText(LoginActivity.this, "¡Acceso correcto!", Toast.LENGTH_SHORT).show();
                     Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                     startActivity(intent);
                     finish();
                 } else {
-                    Log.e("Gymbyga", "Intento de acceso con contraseña incorrecta");
+                    Log.e("Gymbyga", "Contraseña incorrecta");
                     Toast.makeText(LoginActivity.this, "Contraseña incorrecta", Toast.LENGTH_SHORT).show();
                 }
             }

@@ -44,7 +44,7 @@
             android:id="@+id/etContrasena"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Introduce tu clave (1234)"
+            android:hint="Introduce tu clave"
             android:textColorHint="@color/gris_texto"
             android:textColor="@color/blanco"
             android:inputType="textPassword"
