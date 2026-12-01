@@ -5,12 +5,14 @@ import android.content.DialogInterface;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -55,9 +57,14 @@ public class RutinasActivity extends AppCompatActivity {
         listaEjercicios = new ArrayList<>();
         listaRegistros = new ArrayList<>();
 
-        // Configuro el RecyclerView con su adaptador
+        // Configuro el RecyclerView con su adaptador y el evento de pulsación larga
         rvHistorial.setLayoutManager(new LinearLayoutManager(this));
-        adapterHistorial = new RegistroAdapter(listaRegistros);
+        adapterHistorial = new RegistroAdapter(listaRegistros, new RegistroAdapter.OnRegistroLongClick() {
+            @Override
+            public void alMantenerPulsado(Registro reg) {
+                editarRegistro(reg);
+            }
+        });
         rvHistorial.setAdapter(adapterHistorial);
 
         cargarRutinasEnSpinner();
@@ -208,6 +215,67 @@ public class RutinasActivity extends AppCompatActivity {
         } else {
             Toast.makeText(this, "Completa el peso y las repeticiones", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    // Abro un diálogo para editar el peso y las repeticiones al mantener pulsada una serie
+    private void editarRegistro(final Registro reg) {
+        final EditText etPesoEdit = new EditText(this);
+        final EditText etRepsEdit = new EditText(this);
+        etPesoEdit.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        etRepsEdit.setInputType(InputType.TYPE_CLASS_NUMBER);
+        etPesoEdit.setText(String.valueOf(reg.getPesoKg()));
+        etRepsEdit.setText(String.valueOf(reg.getRepeticiones()));
+
+        LinearLayout capa = new LinearLayout(this);
+        capa.setOrientation(LinearLayout.VERTICAL);
+        capa.setPadding(50, 20, 50, 0);
+        capa.addView(etPesoEdit);
+        capa.addView(etRepsEdit);
+
+        AlertDialog.Builder alerta = new AlertDialog.Builder(this);
+        alerta.setTitle("Editar serie");
+        alerta.setView(capa);
+        alerta.setPositiveButton("Actualizar", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                String pesoTxt = etPesoEdit.getText().toString().trim();
+                String repsTxt = etRepsEdit.getText().toString().trim();
+
+                double nuevoPeso;
+                int nuevasReps;
+                try {
+                    nuevoPeso = Double.parseDouble(pesoTxt.replace(',', '.'));
+                    nuevasReps = Integer.parseInt(repsTxt);
+                } catch (NumberFormatException e) {
+                    Log.e("Gymbyga", "Error de formato al editar serie");
+                    Toast.makeText(RutinasActivity.this, "Introduce valores válidos", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                if (nuevoPeso <= 0 || nuevasReps <= 0) {
+                    Toast.makeText(RutinasActivity.this, "Deben ser mayores que 0", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(RutinasActivity.this);
+                SQLiteDatabase db = admin.getWritableDatabase();
+
+                ContentValues valores = new ContentValues();
+                valores.put("peso_kg", nuevoPeso);
+                valores.put("repeticiones", nuevasReps);
+
+                int filas = db.update("registros", valores, "id_registro = ?", new String[]{String.valueOf(reg.getIdRegistro())});
+                db.close();
+
+                if (filas > 0) {
+                    Log.d("Gymbyga", "Serie actualizada, id=" + reg.getIdRegistro());
+                    Toast.makeText(RutinasActivity.this, "Serie actualizada", Toast.LENGTH_SHORT).show();
+                    cargarHistorial();
+                }
+            }
+        });
+        alerta.setNegativeButton("Cancelar", null);
+        alerta.show();
     }
 
     // Pregunto antes de borrar para no hacerlo sin querer

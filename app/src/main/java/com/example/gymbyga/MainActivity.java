@@ -4,6 +4,7 @@ import android.content.ContentValues;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
+import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.util.Log;
@@ -206,16 +207,21 @@ public class MainActivity extends AppCompatActivity {
                     ContentValues v = new ContentValues();
                     v.put("nombre_grupo", nombreNuevo);
 
-                    int filas = db.update("grupos_musculares", v, "id_grupo = ?", new String[]{String.valueOf(idGrupo)});
-                    db.close();
-
-                    if (filas > 0) {
-                        Log.d("Gymbyga", "Grupo renombrado: " + nombreActual + " -> " + nombreNuevo);
-                        Toast.makeText(MainActivity.this, "Grupo actualizado", Toast.LENGTH_SHORT).show();
-                        cargarGruposMusculares();
-                    } else {
-                        Toast.makeText(MainActivity.this, "No se pudo actualizar (¿nombre repetido?)", Toast.LENGTH_SHORT).show();
+                    try {
+                        int filas = db.update("grupos_musculares", v, "id_grupo = ?", new String[]{String.valueOf(idGrupo)});
+                        if (filas > 0) {
+                            Log.d("Gymbyga", "Grupo renombrado: " + nombreActual + " -> " + nombreNuevo);
+                            Toast.makeText(MainActivity.this, "Grupo actualizado", Toast.LENGTH_SHORT).show();
+                            cargarGruposMusculares();
+                        }
+                    } catch (SQLiteConstraintException e) {
+                        Log.e("Gymbyga", "Error al renombrar, nombre duplicado: " + nombreNuevo);
+                        Toast.makeText(MainActivity.this, "Ya existe un grupo con ese nombre", Toast.LENGTH_SHORT).show();
+                    } finally {
+                        db.close();
                     }
+                } else {
+                    Toast.makeText(MainActivity.this, "Escribe un nombre", Toast.LENGTH_SHORT).show();
                 }
             }
         });

@@ -11,10 +11,16 @@ import java.util.ArrayList;
 
 public class RegistroAdapter extends RecyclerView.Adapter<RegistroAdapter.VH> {
 
-    private ArrayList<Registro> listaRegistros;
+    public interface OnRegistroLongClick {
+        void alMantenerPulsado(Registro reg);
+    }
 
-    public RegistroAdapter(ArrayList<Registro> listaRegistros) {
+    private ArrayList<Registro> listaRegistros;
+    private OnRegistroLongClick listener;
+
+    public RegistroAdapter(ArrayList<Registro> listaRegistros, OnRegistroLongClick listener) {
         this.listaRegistros = listaRegistros;
+        this.listener = listener;
     }
 
     @NonNull
@@ -32,6 +38,14 @@ public class RegistroAdapter extends RecyclerView.Adapter<RegistroAdapter.VH> {
 
         holder.tvLinea1.setText(reg.getPesoKg() + " kg x " + reg.getRepeticiones() + " reps");
         holder.tvLinea2.setText(reg.getFecha() + " - Rutina: " + reg.getNombreRutina());
+
+        holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                listener.alMantenerPulsado(reg);
+                return true;
+            }
+        });
     }
 
     @Override
