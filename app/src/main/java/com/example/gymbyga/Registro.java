@@ -8,7 +8,7 @@ public class Registro {
     private int idEjercicio;
     private int idRutina;
     private String nombreRutina;
-
+//Restrigo de bloques
     public Registro(int idRegistro, String fecha, double pesoKg, int repeticiones, int idEjercicio, int idRutina) {
         this.idRegistro = idRegistro;
         this.fecha = fecha;
