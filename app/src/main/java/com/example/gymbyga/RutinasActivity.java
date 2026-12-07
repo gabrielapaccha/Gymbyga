@@ -30,6 +30,7 @@ public class RutinasActivity extends AppCompatActivity {
     private Spinner spRutina, spEjercicio;
     private EditText etPeso, etRepeticiones;
     private Button btnGuardarRegistro, btnBorrarSeries, btnVolverMain;
+    private Button btnNuevaRutina, btnEditarRutina, btnBorrarRutina;
     private TextView tvMarcaMaxima;
     private RecyclerView rvHistorial;
     private RegistroAdapter adapterHistorial;
@@ -50,6 +51,9 @@ public class RutinasActivity extends AppCompatActivity {
         btnGuardarRegistro = findViewById(R.id.btnGuardarRegistro);
         btnBorrarSeries = findViewById(R.id.btnBorrarSeries);
         btnVolverMain = findViewById(R.id.btnVolverMain);
+        btnNuevaRutina = findViewById(R.id.btnNuevaRutina);
+        btnEditarRutina = findViewById(R.id.btnEditarRutina);
+        btnBorrarRutina = findViewById(R.id.btnBorrarRutina);
         tvMarcaMaxima = findViewById(R.id.tvMarcaMaxima);
         rvHistorial = findViewById(R.id.rvHistorial);
 
@@ -79,6 +83,27 @@ public class RutinasActivity extends AppCompatActivity {
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+
+        btnNuevaRutina.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                nuevaRutina();
+            }
+        });
+
+        btnEditarRutina.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                renombrarRutina();
+            }
+        });
+
+        btnBorrarRutina.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                borrarRutina();
             }
         });
 
@@ -124,6 +149,141 @@ public class RutinasActivity extends AppCompatActivity {
 
         ArrayAdapter<Rutina> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, listaRutinas);
         spRutina.setAdapter(adapter);
+    }
+
+    // Abro un cuadro de diálogo para añadir una rutina nueva
+    private void nuevaRutina() {
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(50, 20, 50, 0);
+
+        final EditText etNombre = new EditText(this);
+        etNombre.setHint("Nombre (Ej. Pierna fuerza)");
+        layout.addView(etNombre);
+
+        final EditText etDesc = new EditText(this);
+        etDesc.setHint("Descripción (opcional)");
+        layout.addView(etDesc);
+
+        AlertDialog.Builder alerta = new AlertDialog.Builder(this);
+        alerta.setTitle("Nueva Rutina");
+        alerta.setView(layout);
+        alerta.setPositiveButton("Guardar", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                String nombre = etNombre.getText().toString().trim();
+                String desc = etDesc.getText().toString().trim();
+                if (!nombre.isEmpty()) {
+                    AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(RutinasActivity.this);
+                    SQLiteDatabase db = admin.getWritableDatabase();
+
+                    ContentValues v = new ContentValues();
+                    v.put("nombre_rutina", nombre);
+                    v.put("descripcion", desc.isEmpty() ? "Sin descripción" : desc);
+
+                    long res = db.insert("rutinas", null, v);
+                    db.close();
+
+                    if (res != -1) {
+                        Log.d("Gymbyga", "Rutina creada: " + nombre);
+                        Toast.makeText(RutinasActivity.this, "Rutina añadida", Toast.LENGTH_SHORT).show();
+                        cargarRutinasEnSpinner();
+                    }
+                } else {
+                    Toast.makeText(RutinasActivity.this, "Escribe el nombre de la rutina", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+        alerta.setNegativeButton("Cancelar", null);
+        alerta.show();
+    }
+
+    // Cambio el nombre y descripción de la rutina seleccionada
+    private void renombrarRutina() {
+        if (listaRutinas.isEmpty()) {
+            Toast.makeText(this, "No hay rutinas para editar", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        final Rutina rutinaActual = (Rutina) spRutina.getSelectedItem();
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(50, 20, 50, 0);
+
+        final EditText etNombre = new EditText(this);
+        etNombre.setText(rutinaActual.getNombreRutina());
+        layout.addView(etNombre);
+
+        final EditText etDesc = new EditText(this);
+        etDesc.setText(rutinaActual.getDescripcion());
+        layout.addView(etDesc);
+
+        AlertDialog.Builder alerta = new AlertDialog.Builder(this);
+        alerta.setTitle("Modificar Rutina");
+        alerta.setView(layout);
+        alerta.setPositiveButton("Actualizar", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                String nombreNuevo = etNombre.getText().toString().trim();
+                String descNueva = etDesc.getText().toString().trim();
+                if (!nombreNuevo.isEmpty()) {
+                    AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(RutinasActivity.this);
+                    SQLiteDatabase db = admin.getWritableDatabase();
+
+                    ContentValues v = new ContentValues();
+                    v.put("nombre_rutina", nombreNuevo);
+                    v.put("descripcion", descNueva);
+
+                    int filas = db.update("rutinas", v, "id_rutina = ?", new String[]{String.valueOf(rutinaActual.getIdRutina())});
+                    db.close();
+
+                    if (filas > 0) {
+                        Log.d("Gymbyga", "Rutina actualizada: " + nombreNuevo);
+                        Toast.makeText(RutinasActivity.this, "Rutina actualizada", Toast.LENGTH_SHORT).show();
+                        cargarRutinasEnSpinner();
+                        cargarHistorial();
+                    }
+                } else {
+                    Toast.makeText(RutinasActivity.this, "Escribe un nombre", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+        alerta.setNegativeButton("Cancelar", null);
+        alerta.show();
+    }
+
+    // Borro la rutina seleccionada (ON DELETE CASCADE borra sus series asociadas)
+    private void borrarRutina() {
+        if (listaRutinas.isEmpty()) {
+            Toast.makeText(this, "No hay rutinas para borrar", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        final Rutina rutinaActual = (Rutina) spRutina.getSelectedItem();
+
+        AlertDialog.Builder alerta = new AlertDialog.Builder(this);
+        alerta.setTitle("Borrar Rutina");
+        alerta.setMessage("¿Seguro que quieres borrar '" + rutinaActual.getNombreRutina() + "' y sus series asociadas?");
+        alerta.setPositiveButton("Sí, borrar", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(RutinasActivity.this);
+                SQLiteDatabase db = admin.getWritableDatabase();
+
+                int filas = db.delete("rutinas", "id_rutina = ?", new String[]{String.valueOf(rutinaActual.getIdRutina())});
+                db.close();
+
+                if (filas > 0) {
+                    Log.d("Gymbyga", "Rutina eliminada: " + rutinaActual.getNombreRutina());
+                    Toast.makeText(RutinasActivity.this, "Rutina eliminada", Toast.LENGTH_SHORT).show();
+                    cargarRutinasEnSpinner();
+                    cargarHistorial();
+                }
+            }
+        });
+        alerta.setNegativeButton("Cancelar", null);
+        alerta.show();
     }
 
     // Cargo los ejercicios de la bd en el spinner para elegir por nombre
@@ -377,7 +537,6 @@ public class RutinasActivity extends AppCompatActivity {
 
         cursor.close();
         db.close();
-
         adapterHistorial.notifyDataSetChanged();
     }
 }

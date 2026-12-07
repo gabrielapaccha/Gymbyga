@@ -38,7 +38,46 @@
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:background="@color/fondo_input"
-        android:layout_marginBottom="10dp" />
+        android:layout_marginBottom="8dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="10dp">
+
+        <Button
+            android:id="@+id/btnNuevaRutina"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="48dp"
+            android:text="+ Rutina"
+            android:textSize="12sp"
+            android:textColor="@color/blanco"
+            android:backgroundTint="@color/fondo_input"
+            android:layout_marginEnd="6dp" />
+
+        <Button
+            android:id="@+id/btnEditarRutina"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="48dp"
+            android:text="Renombrar"
+            android:textSize="12sp"
+            android:textColor="@color/blanco"
+            android:backgroundTint="@color/fondo_input"
+            android:layout_marginEnd="6dp" />
+
+        <Button
+            android:id="@+id/btnBorrarRutina"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="48dp"
+            android:text="Borrar Rutina"
+            android:textSize="12sp"
+            android:textColor="@color/blanco"
+            android:backgroundTint="@color/rojo_suave" />
+    </LinearLayout>
 
     <TextView
         android:layout_width="wrap_content"

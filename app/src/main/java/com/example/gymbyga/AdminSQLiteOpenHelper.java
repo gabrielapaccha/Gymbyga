@@ -9,13 +9,13 @@ import androidx.annotation.Nullable;
 public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "gymbyga.db";
-    private static final int DATABASE_VERSION = 5;
+    private static final int DATABASE_VERSION = 6;
 
     public AdminSQLiteOpenHelper(@Nullable Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
 
-    // Claves foráneas para respetar las relaciones entre tablas
+    // Activo las claves foráneas para respetar las relaciones entre tablas
     @Override
     public void onConfigure(SQLiteDatabase db) {
         super.onConfigure(db);
@@ -32,7 +32,7 @@ public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
                 "id_ejercicio INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "nombre_ejercicio TEXT NOT NULL UNIQUE COLLATE NOCASE, " +
                 "id_grupo INTEGER, " +
-                "FOREIGN KEY (id_rutina) REFERENCES rutinas(id_rutina) ON DELETE CASCADE)");
+                "FOREIGN KEY (id_grupo) REFERENCES grupos_musculares(id_grupo) ON DELETE CASCADE)");
 
         db.execSQL("CREATE TABLE rutinas (" +
                 "id_rutina INTEGER PRIMARY KEY AUTOINCREMENT, " +
@@ -47,7 +47,7 @@ public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
                 "id_ejercicio INTEGER, " +
                 "id_rutina INTEGER, " +
                 "FOREIGN KEY (id_ejercicio) REFERENCES ejercicios(id_ejercicio) ON DELETE CASCADE, " +
-                "FOREIGN KEY (id_rutina) REFERENCES rutinas(id_rutina))");
+                "FOREIGN KEY (id_rutina) REFERENCES rutinas(id_rutina) ON DELETE CASCADE)");
 
         db.execSQL("INSERT INTO grupos_musculares (nombre_grupo) VALUES ('Pecho')");
         db.execSQL("INSERT INTO grupos_musculares (nombre_grupo) VALUES ('Espalda')");
