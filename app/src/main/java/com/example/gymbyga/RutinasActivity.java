@@ -188,6 +188,9 @@ public class RutinasActivity extends AppCompatActivity {
                         Log.d("Gymbyga", "Rutina creada: " + nombre);
                         Toast.makeText(RutinasActivity.this, "Rutina añadida", Toast.LENGTH_SHORT).show();
                         cargarRutinasEnSpinner();
+                    } else {
+                        Log.e("Gymbyga", "Error al crear la rutina: " + nombre);
+                        Toast.makeText(RutinasActivity.this, "No se pudo guardar la rutina", Toast.LENGTH_SHORT).show();
                     }
                 } else {
                     Toast.makeText(RutinasActivity.this, "Escribe el nombre de la rutina", Toast.LENGTH_SHORT).show();
@@ -537,6 +540,7 @@ public class RutinasActivity extends AppCompatActivity {
 
         cursor.close();
         db.close();
+
         adapterHistorial.notifyDataSetChanged();
     }
 }
