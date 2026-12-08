@@ -9,7 +9,7 @@ import androidx.annotation.Nullable;
 public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "gymbyga.db";
-    private static final int DATABASE_VERSION = 6;
+    private static final int DATABASE_VERSION = 7;
 
     public AdminSQLiteOpenHelper(@Nullable Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -31,21 +31,21 @@ public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE ejercicios (" +
                 "id_ejercicio INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "nombre_ejercicio TEXT NOT NULL UNIQUE COLLATE NOCASE, " +
-                "id_grupo INTEGER, " +
+                "id_grupo INTEGER NOT NULL, " +
                 "FOREIGN KEY (id_grupo) REFERENCES grupos_musculares(id_grupo) ON DELETE CASCADE)");
 
         db.execSQL("CREATE TABLE rutinas (" +
                 "id_rutina INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                "nombre_rutina TEXT NOT NULL, " +
+                "nombre_rutina TEXT NOT NULL UNIQUE COLLATE NOCASE, " +
                 "descripcion TEXT)");
 
         db.execSQL("CREATE TABLE registros (" +
                 "id_registro INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "fecha TEXT NOT NULL, " +
-                "peso_kg REAL NOT NULL, " +
-                "repeticiones INTEGER NOT NULL, " +
-                "id_ejercicio INTEGER, " +
-                "id_rutina INTEGER, " +
+                "peso_kg REAL NOT NULL CHECK(peso_kg >= 0), " +
+                "repeticiones INTEGER NOT NULL CHECK(repeticiones > 0), " +
+                "id_ejercicio INTEGER NOT NULL, " +
+                "id_rutina INTEGER NOT NULL, " +
                 "FOREIGN KEY (id_ejercicio) REFERENCES ejercicios(id_ejercicio) ON DELETE CASCADE, " +
                 "FOREIGN KEY (id_rutina) REFERENCES rutinas(id_rutina) ON DELETE CASCADE)");
 

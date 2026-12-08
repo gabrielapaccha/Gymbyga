@@ -3,6 +3,7 @@ package com.example.gymbyga;
 import android.content.ContentValues;
 import android.content.DialogInterface;
 import android.database.Cursor;
+import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.text.InputType;
@@ -189,8 +190,8 @@ public class RutinasActivity extends AppCompatActivity {
                         Toast.makeText(RutinasActivity.this, "Rutina añadida", Toast.LENGTH_SHORT).show();
                         cargarRutinasEnSpinner();
                     } else {
-                        Log.e("Gymbyga", "Error al crear la rutina: " + nombre);
-                        Toast.makeText(RutinasActivity.this, "No se pudo guardar la rutina", Toast.LENGTH_SHORT).show();
+                        Log.e("Gymbyga", "Error al crear la rutina (posible duplicado): " + nombre);
+                        Toast.makeText(RutinasActivity.this, "Ya existe una rutina con ese nombre", Toast.LENGTH_SHORT).show();
                     }
                 } else {
                     Toast.makeText(RutinasActivity.this, "Escribe el nombre de la rutina", Toast.LENGTH_SHORT).show();
@@ -238,14 +239,19 @@ public class RutinasActivity extends AppCompatActivity {
                     v.put("nombre_rutina", nombreNuevo);
                     v.put("descripcion", descNueva);
 
-                    int filas = db.update("rutinas", v, "id_rutina = ?", new String[]{String.valueOf(rutinaActual.getIdRutina())});
-                    db.close();
-
-                    if (filas > 0) {
-                        Log.d("Gymbyga", "Rutina actualizada: " + nombreNuevo);
-                        Toast.makeText(RutinasActivity.this, "Rutina actualizada", Toast.LENGTH_SHORT).show();
-                        cargarRutinasEnSpinner();
-                        cargarHistorial();
+                    try {
+                        int filas = db.update("rutinas", v, "id_rutina = ?", new String[]{String.valueOf(rutinaActual.getIdRutina())});
+                        if (filas > 0) {
+                            Log.d("Gymbyga", "Rutina actualizada: " + nombreNuevo);
+                            Toast.makeText(RutinasActivity.this, "Rutina actualizada", Toast.LENGTH_SHORT).show();
+                            cargarRutinasEnSpinner();
+                            cargarHistorial();
+                        }
+                    } catch (SQLiteConstraintException e) {
+                        Log.e("Gymbyga", "Nombre de rutina duplicado al actualizar: " + nombreNuevo);
+                        Toast.makeText(RutinasActivity.this, "Ya existe una rutina con ese nombre", Toast.LENGTH_SHORT).show();
+                    } finally {
+                        db.close();
                     }
                 } else {
                     Toast.makeText(RutinasActivity.this, "Escribe un nombre", Toast.LENGTH_SHORT).show();
@@ -310,8 +316,12 @@ public class RutinasActivity extends AppCompatActivity {
     }
 
     private void guardarRegistro() {
-        if (listaEjercicios.isEmpty() || listaRutinas.isEmpty()) {
+        if (listaEjercicios.isEmpty()) {
             Toast.makeText(this, "Primero crea algún ejercicio en la pantalla anterior", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (listaRutinas.isEmpty()) {
+            Toast.makeText(this, "Primero crea alguna rutina", Toast.LENGTH_SHORT).show();
             return;
         }
 
