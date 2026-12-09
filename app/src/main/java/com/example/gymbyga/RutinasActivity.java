@@ -332,7 +332,7 @@ public class RutinasActivity extends AppCompatActivity {
             double pesoNum;
             int repsNum;
 
-            // Controlo que no pete si meten coma en vez de punto o un formato raro
+            // Controlo que no falle
             try {
                 pesoNum = Double.parseDouble(peso.replace(',', '.'));
                 repsNum = Integer.parseInt(reps);
