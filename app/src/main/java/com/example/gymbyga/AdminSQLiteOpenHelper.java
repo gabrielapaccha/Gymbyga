@@ -61,7 +61,7 @@ public class AdminSQLiteOpenHelper extends SQLiteOpenHelper {
 
         Log.d("Gymbyga", "Base de datos creada con tablas y datos iniciales");
     }
-//COMPROBACIONES EN SQLT
+    // Si cambia la versión, borro las tablas y las vuelvo a crear
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         Log.d("Gymbyga", "Actualizando BD de version " + oldVersion + " a " + newVersion);

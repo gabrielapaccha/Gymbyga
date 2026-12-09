@@ -34,7 +34,8 @@ public class Rutina {
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
     }
-//Añado toostring para el despegable
+    //Sobrescribo toString() para mostrar el nombre en el desplegable
+
     @Override
     public String toString() {
         return nombreRutina;

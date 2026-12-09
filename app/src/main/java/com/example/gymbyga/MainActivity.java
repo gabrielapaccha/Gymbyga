@@ -266,7 +266,11 @@ public class MainActivity extends AppCompatActivity {
     private void guardarEjercicio() {
         String nombre = etNombreEjercicio.getText().toString().trim();
 
-        if (!nombre.isEmpty() && !listaIdsGrupos.isEmpty()) {
+        if (listaIdsGrupos.isEmpty()) {
+            Toast.makeText(this, "Primero crea un grupo muscular", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!nombre.isEmpty()) {
             // Cojo el id real según la posición del spinner
             int posicion = spGrupoMuscular.getSelectedItemPosition();
             int idGrupoSeleccionado = listaIdsGrupos.get(posicion);
@@ -295,7 +299,6 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "Escribe el nombre del ejercicio", Toast.LENGTH_SHORT).show();
         }
     }
-
     private void buscarEjercicio() {
         String nombre = etNombreEjercicio.getText().toString().trim();
 
