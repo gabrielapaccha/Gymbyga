@@ -1,6 +1,7 @@
 package com.example.gymbyga;
 
 import android.graphics.Color;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -34,11 +35,18 @@ public class RegistroAdapter extends RecyclerView.Adapter<RegistroAdapter.VH> {
 
     @Override
     public void onBindViewHolder(@NonNull VH holder, int position) {
-        Registro reg = listaRegistros.get(position);
+        final Registro reg = listaRegistros.get(position);
 
         holder.tvLinea1.setText(reg.getPesoKg() + " kg x " + reg.getRepeticiones() + " reps");
         holder.tvLinea2.setText(reg.getFecha() + " - Rutina: " + reg.getNombreRutina());
 
+        // Abro la edición tanto con un toque como con pulsación larga
+        holder.itemView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                listener.alMantenerPulsado(reg);
+            }
+        });
         holder.itemView.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
@@ -64,6 +72,11 @@ public class RegistroAdapter extends RecyclerView.Adapter<RegistroAdapter.VH> {
             // Ajusto los colores para que peguen con el fondo oscuro de la app
             tvLinea1.setTextColor(Color.WHITE);
             tvLinea2.setTextColor(Color.parseColor("#B0B0B0"));
+
+            // Efecto visual al tocar la fila para que se note que se puede editar
+            TypedValue efecto = new TypedValue();
+            itemView.getContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, efecto, true);
+            itemView.setBackgroundResource(efecto.resourceId);
         }
     }
 }
